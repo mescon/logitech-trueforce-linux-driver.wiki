@@ -5,7 +5,7 @@ rotation range, force-feedback strength and filters, TrueForce level,
 LIGHTSYNC LEDs, onboard profiles, and per-pedal / steering / handbrake
 response curves. Two apps share the same feature set:
 
-- **logi-dd-gui**: the desktop app (Slint), installed by the `logi-dd-gui`
+- **logi-dd-gui**: the desktop app, installed by the `logi-dd-gui`
   package with a menu entry.
 - **logi-dd**: the terminal app, for headless boxes, SSH sessions and
   terminal fans.
