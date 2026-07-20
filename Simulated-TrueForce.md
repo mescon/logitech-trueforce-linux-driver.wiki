@@ -29,8 +29,9 @@ format; both ports are configurable.
 
 ## Enabling it, per game
 
-1. Open the **Setup** page in logi-dd-gui or logi-dd ([[Configuring the
-   Wheel]]) and find the **Simulated TrueForce** panel: master switch, daemon
+1. Open the **Setup** page in logi-dd-gui or logi-dd (see
+   [[Configuring the Wheel]]) and find the **Simulated TrueForce** panel:
+   master switch, daemon
    start/stop, and a per-game list with individual enables and intensities.
 2. Switch on the game's own UDP telemetry setting. Examples:
    - **DiRT Rally 2.0**: `hardware_settings_config.xml`, set `<udp enabled="true" ...>`
