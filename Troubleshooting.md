@@ -20,7 +20,7 @@ permissions, tools) and names the exact fix for anything that fails.
 | Rotation snaps to 90° at session start | Some games reset it themselves; the driver restores your range automatically within about 20 seconds (`dmesg` shows `rotation range changed externally` then `rotation range auto-restored`). Re-apply the game's own steering-lock setting so it stops pushing 90°. If you ever end up **stuck** at 90, that is a bug worth reporting |
 | Steering feels off-center | Hold the rim physically straight, then `echo 1 > "$H/wheel_calibrate_here"` (or the Calibrate action in logi-dd) |
 | Rumble shakes the steering instead of buzzing the rim | Check `cat "$H/wheel_texture_route"` says `tf`; texture belongs on the haptic channel |
-| No FFB in a DirectInput game (Le Mans Ultimate etc.) with `PROTON_ENABLE_HIDRAW=1` | Expected for these games. Use `PROTON_ENABLE_HIDRAW=0` or `logi-ffb %command%`; see [[Force Feedback in Games]] |
+| No FFB in a DirectInput game (Le Mans Ultimate etc.) | Launch it with `logi-ffb %command%`, which sets up the force-feedback path; without the proxy these games need `PROTON_ENABLE_HIDRAW=0`. See [[Force Feedback in Games]] |
 | TrueForce does not turn on in a game that supports it | Check Logitech's TrueForce files are installed for that game (Setup page), `PROTON_ENABLE_HIDRAW=1` is set, and Steam Input is disabled for the game |
 | Wheel oscillates hard during a load screen | Keep hands clear during AC EVO map loads; the driver damps game-uploaded springs (`wheel_spring_damping`, default 25) to keep the wheel's over-torque failsafe from tripping |
 

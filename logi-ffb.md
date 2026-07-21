@@ -43,6 +43,10 @@ game runs; the wheel never pushes back.
    game away from seeing the real wheel a second time, so it does not
    enumerate two look-alike devices and bind the force-less one.
 
+When wrapping a game, `logi-ffb` also sets `PROTON_ENABLE_HIDRAW=1` for it
+automatically, so Wine takes the hidraw path and drives the virtual wheel's
+PID collection. You do not set that variable yourself when using the proxy.
+
 ### The distinct identity
 
 The virtual wheel deliberately uses its own name and product ID rather than

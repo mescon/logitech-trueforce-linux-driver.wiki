@@ -103,19 +103,19 @@ naming the game.
 ## Games that use DirectInput: use logi-ffb
 
 Some games use the older DirectInput force-feedback method (Le Mans Ultimate,
-for example) instead of Logitech's TrueForce support. Those games lose force
-feedback with `PROTON_ENABLE_HIDRAW=1`. Two fixes:
+for example) instead of Logitech's TrueForce support. The simplest fix is to
+prepend **`logi-ffb`** to the launch command:
+```
+logi-ffb %command%
+```
+This creates a stand-in force-feedback wheel that catches the DirectInput
+effects and passes them to the real one, and it sets up the hidraw path for
+you (you do not set `PROTON_ENABLE_HIDRAW` yourself). The stand-in appears as
+"logi-ffb Virtual Wheel" (its own name, not the real wheel's), so a game may
+need a one-time manual binding to it.
 
-- Run them with `PROTON_ENABLE_HIDRAW=0` (force feedback works the normal
-  Linux way), or
-- prepend **`logi-ffb`** to the launch command:
-  ```
-  logi-ffb %command%
-  ```
-  This creates a stand-in force-feedback wheel that catches the DirectInput
-  effects and passes them to the real one. The stand-in appears as "logi-ffb
-  Virtual Wheel" (its own name, not the real wheel's), so a game may need a
-  one-time manual binding to it.
+Without the proxy, these games instead need `PROTON_ENABLE_HIDRAW=0`, so force
+feedback works the normal Linux way through the real wheel.
 
 `logi-ffb` is tested on hardware but wants more in-game testers; if you play a
 DirectInput game, reports are very welcome. Technical details in [[logi-ffb]].
@@ -155,10 +155,10 @@ data. Notes for the starred and blocked rows are below the table.
 | 🟢 Assetto Corsa (original) | Proton | Automatic | No | No | Just drive; force feedback works out of the box. Turn off Steam Input |
 | 🟢 Automobilista 2 | Proton | Automatic | No | Yes, now | Turn on the game's telemetry (Project CARS 2 format) to 127.0.0.1; run Simulated TrueForce. Turn off Steam Input |
 | 🟢 Project CARS 2 | Proton | Automatic | No | Yes, now | Turn on the game's telemetry (Project CARS 2 format); run Simulated TrueForce. Turn off Steam Input |
-| ✅ Le Mans Ultimate | Proton | DirectInput | No | Unlikely | Launch with `PROTON_ENABLE_HIDRAW=0` or `logi-ffb %command%`; turn off Steam Input |
-| 🟢 rFactor 2 | Proton | DirectInput | No | Unlikely | Launch with `PROTON_ENABLE_HIDRAW=0` or `logi-ffb %command%`; turn off Steam Input |
-| 🟢 iRacing | Proton | DirectInput | No | Unlikely | Now playable on Linux. Launch with `PROTON_ENABLE_HIDRAW=0` or `logi-ffb %command%`; turn off Steam Input |
-| 🟢 RaceRoom | Proton | DirectInput | No | Unlikely | Launch with `PROTON_ENABLE_HIDRAW=0` or `logi-ffb %command%`; turn off Steam Input |
+| ✅ Le Mans Ultimate | Proton | DirectInput | No | Unlikely | Launch with `logi-ffb %command%` (handles the hidraw path), or `PROTON_ENABLE_HIDRAW=0` without it; turn off Steam Input |
+| 🟢 rFactor 2 | Proton | DirectInput | No | Unlikely | Launch with `logi-ffb %command%` (handles the hidraw path), or `PROTON_ENABLE_HIDRAW=0` without it; turn off Steam Input |
+| 🟢 iRacing | Proton | DirectInput | No | Unlikely | Now playable on Linux. Launch with `logi-ffb %command%` (handles the hidraw path), or `PROTON_ENABLE_HIDRAW=0` without it; turn off Steam Input |
+| 🟢 RaceRoom | Proton | DirectInput | No | Unlikely | Launch with `logi-ffb %command%` (handles the hidraw path), or `PROTON_ENABLE_HIDRAW=0` without it; turn off Steam Input |
 | 🟢 BeamNG.drive | Proton | Automatic | Maybe* | Available | Enable OutGauge telemetry to 127.0.0.1:4444, then turn on Simulated TrueForce for BeamNG in the app's Setup. Turn off Steam Input |
 | 🟢 DiRT Rally 2.0 | Proton | Automatic | Claimed* | Yes, now | Turn on the game's telemetry (port 20777); run Simulated TrueForce. Turn off Steam Input |
 | 🟢 DiRT 4 | Proton | Automatic | No | Yes, now | Turn on the game's telemetry (Codemasters format); run Simulated TrueForce |
