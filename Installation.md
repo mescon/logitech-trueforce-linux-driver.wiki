@@ -36,18 +36,11 @@ stack and adds a menu entry:
 | Bazzite, Silverblue, Kinoite | atomic; see [the atomic section below](#atomic--immutable-distros-bazzite-silverblue-kinoite) |
 | Others | build from source (in the manual section below) |
 
-### The one required terminal command
+### That is it: open the app
 
-Settings and the tools write to the wheel through the `input` group, so add
-yourself to it once. This is the only terminal step the desktop app needs, and
-it is a one-time thing:
-
-```bash
-sudo usermod -aG input "$USER"    # then log out and back in
-```
-
-After the log out and back in, plug in the wheel and open **logi-dd-gui** from
-your applications menu. Everything else lives in the app:
+No terminal step is needed. The package sets up permissions so the app can
+control the wheel as your normal user. Plug in the wheel and open
+**logi-dd-gui** from your applications menu. Everything else lives in the app:
 
 - **Setup** page: force feedback, TrueForce and per-game setup (see below).
 - The other pages: rotation range, strength, LIGHTSYNC LEDs, response curves,
