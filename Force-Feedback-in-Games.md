@@ -24,12 +24,18 @@ The upshot: you always get force feedback, no setup needed. TrueForce is a
 bonus, either **built into the game** or **simulated by a background helper**
 from the game's live data.
 
-## Native Linux and most Proton games: nothing to do
+## Force feedback: works out of the box
 
-Force feedback works out of the box: the wheel behaves like a normal Linux
-force-feedback wheel, with the full effect set (constant, spring, damper,
-friction, inertia, ramp, periodic, rumble). Bind your controls in game and
-drive.
+Plain force feedback (the physical forces - car weight, road pull, kerbs,
+crashes) needs no setup in any game with wheel support, native Linux or
+Proton. The wheel behaves like a normal Linux force-feedback wheel, with the
+full effect set (constant, spring, damper, friction, inertia, ramp, periodic,
+rumble). Bind your controls in game and drive.
+
+That covers force feedback. **TrueForce is separate** - the extra fine
+vibration layer - and getting it needs a one-time setup, or (for games
+without built-in TrueForce) the simulated version. Keep reading if you want
+TrueForce; if you only care about force feedback, you are already done.
 
 ## TrueForce haptics (games with built-in support, under Proton)
 
@@ -50,14 +56,16 @@ Logi/wheel_sdk/9_1_0/logi_steering_wheel_x64.dll
 Logi/wheel_sdk/9_1_0/logi_steering_wheel_x86.dll
 ```
 
-Place that `Logi/` tree under whichever of these the installer finds first
-(highest precedence first):
+**In the desktop app**: open **Setup**, and in the "TrueForce SDK folder"
+box pick the folder that contains this `Logi/` tree (or drop the files into
+the folder the box already shows). The app confirms in green when it finds
+them, and uses that folder when you install TrueForce into a game.
 
-- a directory you pass with `--sdk-dir <path>`,
-- `$LOGITECH_TRUEFORCE_SDK_DIR`,
-- the project's `sdk/` folder (`sdk/Logi/...`) if you cloned it,
-- otherwise `~/.local/share/logitech-trueforce/sdk/` (the default for
-  package installs).
+**From the command line** (manual path): the installer looks for the `Logi/`
+tree in this order and uses the first it finds - a folder you pass with
+`--sdk-dir <path>`, then `$LOGITECH_TRUEFORCE_SDK_DIR`, then the project's
+`sdk/` folder if you cloned the source, then the default
+`~/.local/share/logitech-trueforce/sdk/`.
 
 Then install them into your Steam games' Proton folders (as your normal user,
 not sudo):
