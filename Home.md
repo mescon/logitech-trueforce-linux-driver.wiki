@@ -4,10 +4,11 @@
 
 A Linux kernel driver and userspace tools for Logitech's direct-drive racing
 wheels: the **RS50** and the **G PRO Racing Wheel**. It brings force feedback,
-TrueForce haptics (native, and simulated from game telemetry for titles
-without it), a live RPM rev-light display, LIGHTSYNC LED control, and
-G HUB-equivalent wheel settings to Linux, including in Proton/Wine sims, all
-managed from a desktop app (**logi-dd-gui**) or a terminal one (**logi-dd**).
+TrueForce haptics (built in where a game supports it, and a simulated version
+built from a game's live data for titles without it), a live RPM rev-light
+display, LIGHTSYNC LED control, and G HUB-equivalent wheel settings to Linux,
+including in Proton/Wine games, all managed from a desktop app
+(**logi-dd-gui**) or a terminal one (**logi-dd**).
 
 **Quick start:** `paru -S logi-dd-gui` on Arch and friends, or see
 [[Installation]] for your distribution. Then plug in the wheel and race.
@@ -29,15 +30,15 @@ expected to work · 🟡 needs a tester
 | Capability | RS50 | G PRO |
 |---|:--:|:--:|
 | Steering, pedals, buttons, D-pad | ✅ | 🟢 |
-| Force feedback (full evdev effect suite) | ✅ | 🟢 |
-| Force feedback in DirectInput sims (via `logi-ffb`) | 🟡 | 🟡 |
-| TrueForce haptics (Proton + Logitech's signed SDK) | ✅ | 🟢 |
+| Force feedback (works like a normal Linux wheel, full effect suite) | ✅ | 🟢 |
+| Force feedback in DirectInput games (the older force-feedback method, via `logi-ffb`) | 🟡 | 🟡 |
+| TrueForce haptics (Proton, using Logitech's TrueForce files) | ✅ | 🟢 |
 | Rotation range (90 to 2700°), strength, damping, filters | ✅ | 🟢 |
 | Pedal response curves, sensitivity, deadzones, combined pedals | ✅ | 🟢 |
 | RS Shifter & Handbrake (shift, digital + analog handbrake) | ✅ | 🟢 |
 | LIGHTSYNC RGB LEDs (slots, colors, direction; edits apply live) | ✅ (faceplate strip) | 🟡 (rev lights) |
 | RPM rev-light display (level fill, direction-aware) | ✅ | 🟡 |
-| Simulated TrueForce from game telemetry (`logi-tf-sim`) | ✅ (sweep-verified) | 🟢 |
+| Simulated TrueForce from a game's live data (`logi-tf-sim`) | ✅ (sweep-verified) | 🟢 |
 | Centre calibration, mode / profile switching, computer-side profiles | ✅ | 🟢 |
 
 USB IDs covered: RS50 (`046d:c276` native, `046d:c272` compatibility mode) and
@@ -48,8 +49,8 @@ G PRO Racing Wheel (`046d:c272` Xbox/PC, `046d:c268` PS/PC).
 Start here if you own one of these wheels and want it working:
 
 - [[Installation]]: per-distro packages, from source, atomic distros.
-- [[Force Feedback in Games]]: native, Proton, the TrueForce SDK recipe,
-  DirectInput sims.
+- [[Force Feedback in Games]]: out of the box, in Proton, the TrueForce
+  setup, and DirectInput games.
 - [[Configuring the Wheel]]: a tour of logi-dd-gui and the logi-dd terminal
   app.
 - [[Simulated TrueForce]]: engine haptics and rev lights for games without
@@ -76,5 +77,5 @@ Start here if you want to understand or extend the stack:
 
 The kernel driver and tooling are **GPL-2.0-only**; **libtrueforce** is
 **LGPL-2.1-or-later** so native Linux apps may link it. Logitech's TrueForce
-SDK DLLs are not part of this project and are not redistributed; you supply
-them from your own G HUB installation.
+files are not part of this project and are not redistributed; you supply
+them from your own Windows G HUB installation.

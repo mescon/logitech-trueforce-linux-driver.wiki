@@ -38,9 +38,10 @@ Highlights:
 
   ![logi-dd-gui Info / Testing](images/logi-dd-info-testing.png)
 
-- **Setup** manages the game helpers: per-game TrueForce shim install/remove
-  over Steam/Proton game discovery, an SDK directory picker, and the
-  simulated-TrueForce daemon with per-game enables.
+- **Setup** manages the game helpers: installs or removes Logitech's
+  TrueForce files per game across your detected Steam/Proton games, a folder
+  picker for those files, and the simulated-TrueForce background helper with
+  per-game switches.
 
   ![logi-dd-gui Setup](images/logi-dd-setup.png)
 
@@ -119,9 +120,10 @@ force-feedback sim, `t` for a TrueForce texture sim, both consent-gated):
 
 ### Setup
 
-The Setup view manages the game helpers: logi-ffb hints, per-game TrueForce
-shim install/remove over the discovered Proton games, the SDK directory, a
-game compatibility table, and the simulated-TrueForce daemon controls:
+The Setup view manages the game helpers: logi-ffb hints, per-game install and
+removal of Logitech's TrueForce files across your detected Proton games, the
+folder those files live in, a game compatibility table, and the
+simulated-TrueForce helper controls:
 
 ![logi-dd Setup view](images/tui-setup.png)
 

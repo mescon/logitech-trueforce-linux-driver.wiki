@@ -18,7 +18,7 @@ Dependencies pull the rest automatically, so you normally install just one:
 | Package | Contents | Install it when |
 |---|---|---|
 | `logitech-trueforce-dkms` (akmod on Fedora) | the kernel driver + udev rules | you only want the wheel to work; games and sysfs are enough |
-| `logi-dd` | the terminal settings app, `logi-ffb` (DirectInput FFB proxy), `logi-tf-sim` (simulated TrueForce daemon), the TrueForce shim installer | a headless or terminal-first setup; depends on the driver package |
+| `logi-dd` | the terminal settings app, `logi-ffb` (force feedback for DirectInput games), `logi-tf-sim` (the simulated-TrueForce background helper), and the tool that installs Logitech's TrueForce files into your games | a headless or terminal-first setup; depends on the driver package |
 | `logi-dd-gui` | the desktop settings app, menu entry and icon | a desktop; depends on `logi-dd`, so this one package installs everything |
 
 All channels are DKMS/akmod-based: the kernel module rebuilds automatically on
@@ -47,8 +47,8 @@ sudo usermod -aG input "$USER"    # then log out and back in
 ## From source (any distro)
 
 One command does it all: DKMS module, udev permissions, module load, and (if
-the SDK DLLs are staged, see [[Force Feedback in Games]]) the TrueForce shim
-into every Steam prefix:
+Logitech's TrueForce files are in place, see [[Force Feedback in Games]]) it
+adds TrueForce support to every Steam game's Proton folder:
 
 ```bash
 git clone https://github.com/mescon/logitech-trueforce-linux-driver.git
