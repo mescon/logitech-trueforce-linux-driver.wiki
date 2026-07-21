@@ -151,11 +151,11 @@ data. Notes for the starred and blocked rows are below the table.
 | 🟢 rFactor 2 | Proton | DirectInput | No | Unlikely | Launch with `PROTON_ENABLE_HIDRAW=0` or `logi-ffb %command%`; turn off Steam Input |
 | 🟢 iRacing | Proton | DirectInput | No | Unlikely | Now playable on Linux. Launch with `PROTON_ENABLE_HIDRAW=0` or `logi-ffb %command%`; turn off Steam Input |
 | 🟢 RaceRoom | Proton | DirectInput | No | Unlikely | Launch with `PROTON_ENABLE_HIDRAW=0` or `logi-ffb %command%`; turn off Steam Input |
-| 🟢 BeamNG.drive | Proton | Automatic | Maybe* | Planned | Just drive; force feedback works out of the box. Turn off Steam Input |
+| 🟢 BeamNG.drive | Proton | Automatic | Maybe* | Available | Enable OutGauge telemetry to 127.0.0.1:4444, then turn on Simulated TrueForce for BeamNG in the app's Setup. Turn off Steam Input |
 | 🟢 DiRT Rally 2.0 | Proton | Automatic | Claimed* | Yes, now | Turn on the game's telemetry (port 20777); run Simulated TrueForce. Turn off Steam Input |
 | 🟢 DiRT 4 | Proton | Automatic | No | Yes, now | Turn on the game's telemetry (Codemasters format); run Simulated TrueForce |
-| 🟢 EA Sports WRC | Proton | Automatic | No | Planned | Just drive; force feedback works out of the box. Telemetry lives in `config.json` (port 20777) |
-| 🟢 EA F1 (F1 22-25) | Proton | Automatic | No | Planned | Just drive; force feedback works out of the box |
+| 🟢 EA Sports WRC | Proton | Automatic | No | Available | Turn on the game's telemetry output (port 20777), then enable Simulated TrueForce for EA WRC in the app's Setup |
+| 🟢 EA F1 (F1 22-25) | Proton | Automatic | No | Available | Turn on the game's UDP telemetry (port 20777), then enable Simulated TrueForce for the F1 series in the app's Setup |
 | 🟢 Richard Burns Rally | Proton | Automatic | No | Possible later | Just drive; force feedback works out of the box. A telemetry plugin could feed Simulated TrueForce |
 | 🟢 Wreckfest | Proton | Automatic | No | No | Just drive; force feedback works out of the box. Turn off Steam Input |
 | ❓ Assetto Corsa Rally (early access) | Proton | Automatic | No | Unknown | Just drive; force feedback works out of the box |
@@ -187,7 +187,7 @@ data. Notes for the starred and blocked rows are below the table.
 - **Simulated TrueForce, today vs later.** "Yes, now" games work with the
   helper as shipped (DiRT Rally 2.0, DiRT 4, Automobilista 2, Project CARS 2).
   "Planned" games broadcast their live data over the local network and are
-  next in line for support (BeamNG.drive, EA F1, EA Sports WRC). "Possible
+  now supported (BeamNG.drive, EA F1, EA Sports WRC). "Possible
   later" games could be supported but are lower priority. "Unlikely" games
   only expose their data in a form that is much harder to read on Linux, so
   Simulated TrueForce is not expected for them soon.
