@@ -3,22 +3,24 @@
 Everything G HUB configures on Windows, this project configures on Linux:
 rotation range, force-feedback strength and filters, TrueForce level,
 LIGHTSYNC LEDs, onboard profiles, and per-pedal / steering / handbrake
-response curves. Two apps share the same feature set:
+response curves.
 
-- **logi-dd-gui**: the desktop app, installed by the `logi-dd-gui`
-  package with a menu entry.
-- **logi-dd**: the terminal app, for headless boxes, SSH sessions and
-  terminal fans.
+Most people do all of this from **logi-dd-gui**, the desktop app, so this
+page leads with it. If you prefer the command line or run a headless box,
+the terminal app (**logi-dd**) has the same feature set and is covered in
+[Prefer the command line?](#prefer-the-command-line) below, along with the
+raw sysfs files underneath.
 
-Both find the wheel automatically and edit settings live. Writing settings
-needs your user in the `input` group (`sudo usermod -aG input "$USER"`, then
-log out and back in). Underneath, everything they set is a plain sysfs file
-you can also script directly; see the [[Sysfs API Reference]].
+Both apps find the wheel automatically and edit settings live. Writing
+settings needs your user in the `input` group (`sudo usermod -aG input
+"$USER"`, then log out and back in).
 
-## The desktop app: logi-dd-gui
+## The desktop app: logi-dd-gui (recommended)
 
-Every wheel setting on one page, grouped by category, with live values read
-from the wheel:
+Open **logi-dd-gui** from your applications menu. Every wheel setting is on
+one page, grouped by category, with live values read from the wheel; change a
+value and it applies to the wheel straight away. This is the whole workflow:
+open the app, click through the pages, no terminal needed.
 
 ![logi-dd-gui settings](images/logi-dd.png)
 
@@ -38,17 +40,33 @@ Highlights:
 
   ![logi-dd-gui Info / Testing](images/logi-dd-info-testing.png)
 
-- **Setup** manages the game helpers: installs or removes Logitech's
-  TrueForce files per game across your detected Steam/Proton games, a folder
-  picker for those files, and the simulated-TrueForce background helper with
-  per-game switches.
+- **Setup** is where you turn on the game feel. There are three distinct
+  things here, and it helps to keep them straight:
+  - **Force feedback** (always on): the physical force through the wheel,
+    working in every game with no setup. Nothing to switch on here.
+  - **Built-in TrueForce** (some games): Logitech's extra vibration and
+    texture layer, for games that ship it. Setup installs or removes
+    Logitech's TrueForce files per game across your detected Steam/Proton
+    games, with a folder picker for those files.
+  - **Simulated TrueForce** (the background helper, for the rest): for games
+    with no built-in TrueForce, the helper builds that texture from the
+    game's live data. Setup has its master switch and per-game switches.
+
+  See [[Force Feedback in Games]] for the plain-English explainer, and
+  [[Simulated TrueForce]] for the helper in detail.
 
   ![logi-dd-gui Setup](images/logi-dd-setup.png)
 
 - **Profiles**: onboard mode shows the wheel's five named slots (renameable);
   desktop mode manages computer-side presets you can save, apply and delete.
 
-## The terminal app: logi-dd
+## Prefer the command line?
+
+If you run headless, live in an SSH session, or just prefer a terminal, the
+rest of this page is for you. The terminal app **logi-dd** has the same
+feature set as the desktop app, and everything both apps set is also a plain
+sysfs file you can script directly (see [[Sysfs API Reference]]). Desktop-app
+users can stop here.
 
 The TUI is a sidebar of views plus a content pane; the number keys jump
 straight to a view. Values are typed and validated before they reach the

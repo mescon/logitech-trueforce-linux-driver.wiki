@@ -1,7 +1,8 @@
 # Installation
 
-Getting the driver installed takes one command on most distributions. This
-page covers the packages, the from-source path, and atomic/immutable distros.
+Getting the driver installed takes one command on most distributions. Most
+people want the desktop app, which installs everything in one go; if you
+prefer scripts or run a headless box, there is a command-line path too.
 
 ## Will this work for me?
 
@@ -10,7 +11,68 @@ The driver supports the Logitech **RS50** and the **G PRO Racing Wheel**
 keep working with the in-tree kernel driver; this project is for the
 direct-drive wheels.
 
-## The three packages
+## Which do I want?
+
+- **Most people: the desktop app.** Install `logi-dd-gui` and you get
+  everything (the driver, the settings app, and the game helpers) from one
+  package. You do the rest from inside the app: no terminal beyond the single
+  install command and one one-time permission step. Start here.
+- **Prefer the command line, or running headless?** Skip to
+  [Manual / command-line install](#manual--command-line-install) for the
+  from-source script, the individual packages and the health check.
+
+## Install (recommended): the desktop app
+
+Install the `logi-dd-gui` package for your distribution. It pulls in the
+driver and the helpers automatically, so this one command installs the whole
+stack and adds a menu entry:
+
+| Distribution | Install |
+|---|---|
+| Arch, CachyOS, Manjaro | `paru -S logi-dd-gui` (AUR, or your AUR helper) |
+| Debian, Ubuntu, Mint, Pop!_OS | download the `.deb`s from [Releases](https://github.com/mescon/logitech-trueforce-linux-driver/releases), then `sudo apt install ./logitech-trueforce-dkms_*.deb ./logi-dd_*.deb ./logi-dd-gui_*.deb` |
+| Fedora, Nobara | `sudo dnf copr enable mescon/logitech-trueforce && sudo dnf install akmod-logitech-trueforce logi-dd-gui` |
+| openSUSE | OBS repo `home:mescon`, then `sudo zypper install logi-dd-gui` |
+| Bazzite, Silverblue, Kinoite | atomic; see [the atomic section below](#atomic--immutable-distros-bazzite-silverblue-kinoite) |
+| Others | build from source (in the manual section below) |
+
+### The one required terminal command
+
+Settings and the tools write to the wheel through the `input` group, so add
+yourself to it once. This is the only terminal step the desktop app needs, and
+it is a one-time thing:
+
+```bash
+sudo usermod -aG input "$USER"    # then log out and back in
+```
+
+After the log out and back in, plug in the wheel and open **logi-dd-gui** from
+your applications menu. Everything else lives in the app:
+
+- **Setup** page: force feedback, TrueForce and per-game setup (see below).
+- The other pages: rotation range, strength, LIGHTSYNC LEDs, response curves,
+  profiles and a live input tester.
+
+See [[Configuring the Wheel]] for a tour of the app, and
+[[Force Feedback in Games]] for what force feedback and TrueForce are and how
+to set up each game.
+
+To confirm the driver loaded, plug in the wheel; the app's Info / Testing page
+names your wheel model. (If you ever want to check from a terminal, `sudo
+dmesg | grep -iE 'rs50|g pro'` shows the same thing.)
+
+> **Safety**: this is a direct-drive wheel producing up to 8 Nm. Keep hands
+> clear (or hold the rim) whenever the driver loads, the wheel replugs, or
+> profiles switch; it can rotate under power.
+
+## Manual / command-line install
+
+Everything below is for people who prefer scripts, want the individual
+packages, or run a headless / SSH-only box with no desktop. It installs the
+same software; you just drive it from the terminal app and sysfs instead of
+the desktop app.
+
+### The three packages
 
 Every channel builds the same three packages from this one repository.
 Dependencies pull the rest automatically, so you normally install just one:
@@ -24,16 +86,17 @@ Dependencies pull the rest automatically, so you normally install just one:
 All channels are DKMS/akmod-based: the kernel module rebuilds automatically on
 kernel upgrades.
 
-## Distro packages
+### Distro packages (headless / terminal-only)
+
+For a box with no desktop, install `logi-dd` instead of `logi-dd-gui`; it
+carries the terminal app and every helper:
 
 | Distribution | Install |
 |---|---|
-| Arch, CachyOS, Manjaro | `paru -S logi-dd-gui` (AUR, or your AUR helper; pulls `logi-dd` and the driver. Headless box: `paru -S logi-dd`) |
-| Debian, Ubuntu, Mint, Pop!_OS | download the `.deb`s from [Releases](https://github.com/mescon/logitech-trueforce-linux-driver/releases), then `sudo apt install ./logitech-trueforce-dkms_*.deb ./logi-dd_*.deb ./logi-dd-gui_*.deb` (skip the gui one on a headless box) |
-| Fedora, Nobara | `sudo dnf copr enable mescon/logitech-trueforce && sudo dnf install akmod-logitech-trueforce logi-dd-gui` (headless: `logi-dd` instead of `logi-dd-gui`) |
-| openSUSE | OBS repo `home:mescon`, then `sudo zypper install logi-dd-gui` (headless: `logi-dd`) |
-| Bazzite, Silverblue, Kinoite | atomic; see the section below |
-| Others | build from source (below) |
+| Arch, CachyOS, Manjaro | `paru -S logi-dd` (pulls the driver too) |
+| Debian, Ubuntu, Mint, Pop!_OS | download the `.deb`s from [Releases](https://github.com/mescon/logitech-trueforce-linux-driver/releases), then `sudo apt install ./logitech-trueforce-dkms_*.deb ./logi-dd_*.deb` |
+| Fedora, Nobara | `sudo dnf copr enable mescon/logitech-trueforce && sudo dnf install akmod-logitech-trueforce logi-dd` |
+| openSUSE | OBS repo `home:mescon`, then `sudo zypper install logi-dd` |
 
 After installing, plug in the wheel and check `dmesg` for a line naming your
 wheel model (`RS50 (native):`, `RS50 (G PRO compatibility mode):`, or
@@ -44,7 +107,7 @@ work without root:
 sudo usermod -aG input "$USER"    # then log out and back in
 ```
 
-## From source (any distro)
+### From source (any distro)
 
 One command does it all: DKMS module, udev permissions, module load, and (if
 Logitech's TrueForce files are in place, see [[Force Feedback in Games]]) it
@@ -80,7 +143,7 @@ all. See [[Building and Contributing]] for details.
 > clear (or hold the rim) whenever the driver loads, the wheel replugs, or
 > profiles switch; it can rotate under power.
 
-## Atomic / immutable distros (Bazzite, Silverblue, Kinoite)
+### Atomic / immutable distros (Bazzite, Silverblue, Kinoite)
 
 On rpm-ostree systems DKMS does not apply. Instead you build a **kmod RPM**
 once in a `toolbox` (a mutable Fedora container sharing the host kernel) and
