@@ -93,12 +93,8 @@ carries the terminal app and every helper:
 
 After installing, plug in the wheel and check `dmesg` for a line naming your
 wheel model (`RS50 (native):`, `RS50 (G PRO compatibility mode):`, or
-`G PRO:`). Add yourself to the `input` group once so settings and the tools
-work without root:
-
-```bash
-sudo usermod -aG input "$USER"    # then log out and back in
-```
+`G PRO:`). The udev rule makes the wheel settings writable for your user
+automatically, so no group membership or extra step is needed.
 
 ### From source (any distro)
 
