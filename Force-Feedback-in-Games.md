@@ -5,6 +5,25 @@ wheel. This page explains what works out of the box, and the two per-game
 setups: TrueForce for games with built-in support, and `logi-ffb` for games
 that use the older DirectInput force-feedback method.
 
+## Force feedback vs TrueForce, in plain English
+
+These are two different things, and most people mix them up. Here is the
+short version:
+
+- **Force feedback** is the physical force you feel through the wheel: the
+  weight of the car, the pull of the road, the jolt of a kerb or an impact.
+  Every game with wheel support has it, and on this driver it works with no
+  setup.
+- **TrueForce** is Logitech's extra layer on top: fine, fast vibration and
+  texture driven by the game's engine and the road surface, the growl of the
+  motor, tyre scrub, the feel of the tarmac under you. Only some games build
+  it in. For games that do not, this project can simulate it from the game's
+  live data.
+
+The upshot: you always get force feedback, no setup needed. TrueForce is a
+bonus, either **built into the game** or **simulated by a background helper**
+from the game's live data.
+
 ## Native Linux and most Proton games: nothing to do
 
 Force feedback works out of the box: the wheel behaves like a normal Linux

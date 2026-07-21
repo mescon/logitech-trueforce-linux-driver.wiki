@@ -46,11 +46,20 @@ G PRO Racing Wheel (`046d:c272` Xbox/PC, `046d:c268` PS/PC).
 
 ## For users
 
-Start here if you own one of these wheels and want it working:
+Start here if you own one of these wheels and want it working. Most people
+want the desktop app: install `logi-dd-gui` (it pulls in everything) and do
+the rest from the app, no terminal needed beyond one install command.
 
-- [[Installation]]: per-distro packages, from source, atomic distros.
-- [[Force Feedback in Games]]: out of the box, in Proton, the TrueForce
-  setup, and DirectInput games.
+**New here?** In plain English: **force feedback** is the physical force you
+feel through the wheel (the weight of the car, kerbs, impacts); it works with
+no setup. **TrueForce** is Logitech's extra layer of fine, fast vibration and
+texture on top; some games build it in, and for the rest a background helper
+can simulate it. Full explainer in [[Force Feedback in Games]].
+
+- [[Installation]]: the desktop app (recommended), plus per-distro packages,
+  from source and atomic distros.
+- [[Force Feedback in Games]]: force feedback vs TrueForce explained, out of
+  the box, in Proton, the TrueForce setup, and DirectInput games.
 - [[Configuring the Wheel]]: a tour of logi-dd-gui and the logi-dd terminal
   app.
 - [[Simulated TrueForce]]: engine haptics and rev lights for games without

@@ -1,5 +1,11 @@
 # Simulated TrueForce
 
+Quick reminder of the difference: **force feedback** is the physical force you
+feel through the wheel (weight, road pull, kerbs), and it works with no setup.
+**TrueForce** is Logitech's extra layer of fine, fast vibration and texture on
+top; some games build it in, and this page is about adding it to the games
+that do not. Full explainer in [[Force Feedback in Games]].
+
 TrueForce is normally provided by the game itself through Logitech's
 TrueForce support (see [[Force Feedback in Games]]). For titles with **no
 built-in TrueForce**, this project ships `logi-tf-sim`: a small background
