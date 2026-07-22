@@ -64,6 +64,8 @@ can simulate it. Full explainer in [[Force Feedback in Games]].
   app.
 - [[Simulated TrueForce]]: engine haptics and rev lights for games without
   native TrueForce.
+- [[Add a Game]]: capture a game's telemetry to help add simulated
+  TrueForce support for it.
 - [[Troubleshooting]]: symptoms, fixes, and how to report a bug.
 - [[Button Reference]]: which button index is which physical control.
 

@@ -34,6 +34,9 @@ Any game that broadcasts its live data in one of these formats:
 The helper listens quietly and detects the game automatically; both ports can
 be changed.
 
+Playing something else that sends UDP telemetry? See [[Add a Game]] for how
+to capture it and help get it added.
+
 ## Enabling it, per game
 
 1. Open the **Setup** page in logi-dd-gui or logi-dd (see
