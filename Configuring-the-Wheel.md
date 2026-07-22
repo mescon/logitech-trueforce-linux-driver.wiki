@@ -45,9 +45,12 @@ Highlights:
   - **Force feedback** (always on): the physical force through the wheel,
     working in every game with no setup. Nothing to switch on here.
   - **Built-in TrueForce** (some games): Logitech's extra vibration and
-    texture layer, for games that ship it. Setup installs or removes
-    Logitech's TrueForce files per game across your detected Steam/Proton
-    games, with a folder picker for those files.
+    texture layer, for games that ship it. Setup lists the sims it finds
+    across Steam (Proton and native builds), Lutris and Heroic, and installs
+    or removes Logitech's TrueForce files per game, with a folder picker for
+    those files. If you have a racing sim it does not recognise, the Add a
+    game button lets you pick it from your detected games (or point at its
+    Wine prefix) and set it up too.
   - **Simulated TrueForce** (the background helper, for the rest): for games
     with no built-in TrueForce, the helper builds that texture from the
     game's live data. Setup has its master switch and per-game switches.
