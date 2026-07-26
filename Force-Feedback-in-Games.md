@@ -5,6 +5,12 @@ wheel. This page explains what works out of the box, and the two per-game
 setups: TrueForce for games with built-in support, and `logi-ffb` for games
 that use the older DirectInput force-feedback method.
 
+> **G923 owners**: this page's per-game recipes (`PROTON_ENABLE_HIDRAW=1`,
+> the TrueForce file install, `logi-ffb`) are for the **direct-drive RS50 and
+> G PRO only**. On a G923, `PROTON_ENABLE_HIDRAW` kills force feedback and
+> enables nothing; the recipe is no launch options at all, Steam Input off,
+> and TrueForce via the simulated helper. See [[G923]].
+
 ## Force feedback vs TrueForce, in plain English
 
 These are two different things, and most people mix them up. Here is the
@@ -38,6 +44,10 @@ without built-in TrueForce) the simulated version. Keep reading if you want
 TrueForce; if you only care about force feedback, you are already done.
 
 ## TrueForce haptics (games with built-in support, under Proton)
+
+**RS50 / G PRO only.** On a G923, Logitech's TrueForce files do not work
+(they delegate the haptics to G HUB, which Proton does not provide); use
+[[Simulated TrueForce]] instead, and skip this whole section.
 
 TrueForce is the high-frequency haptic texture layer on top of normal force
 feedback. In the big sims it is delivered by Logitech's own TrueForce files
@@ -91,6 +101,8 @@ For each game, in Steam:
    PROTON_ENABLE_HIDRAW=1 %command%
    ```
    Required: Logitech's TrueForce files only find the wheel when this is set.
+   (RS50 / G PRO only. Never set this on a G923: it kills that wheel's force
+   feedback.)
 2. Properties, **Controller**: set **Disable Steam Input** for this game, so
    the game sees the wheel directly instead of a virtual gamepad.
 
@@ -127,6 +139,14 @@ RPM, speed, throttle) over the local network (DiRT Rally 2.0, Automobilista 2,
 Project CARS 2, and other Codemasters-format titles), `logi-tf-sim` builds
 engine haptics from live RPM and throttle, and drives the rev LEDs to match.
 See [[Simulated TrueForce]].
+
+## On a G923: ignore the launch options above
+
+The G923's per-game setup is just: leave Launch Options empty and turn off
+Steam Input. Force feedback (including in DirectInput games) works out of
+the box, `logi-ffb` is not needed, and TrueForce comes from the simulated
+helper, not Logitech's files. The full story is on [[G923]]. In the table
+below, only the "Simulated TrueForce" column applies to a G923.
 
 ## Game compatibility
 

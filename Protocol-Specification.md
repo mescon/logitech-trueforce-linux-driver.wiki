@@ -221,6 +221,13 @@ The direct-drive wheels expose **two independent force transports** and
 privilege the endpoint stream; see the architecture note in
 [[Protocol Force Feedback]].
 
+The G920/G923 column describes the HID++ 0x8123 path (G920, and the G923
+Xbox edition `046d:c26e`). The **PlayStation G923** (`c266`/`c267`) does not
+speak 0x8123 at all: it uses the classic lg4ff-style command set on its
+input interface, plus the same TrueForce stream protocol as the RS50/G PRO
+on its third interface. This driver ports a classic engine for it; see
+[[G923]] and [[Architecture]].
+
 ## Safety when probing
 
 Some HID++ features relate to firmware update or critical configuration.

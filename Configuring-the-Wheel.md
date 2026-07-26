@@ -15,6 +15,11 @@ Both apps find the wheel automatically and edit settings live. Writing
 settings needs your user in the `input` group (`sudo usermod -aG input
 "$USER"`, then log out and back in).
 
+On a **G923** both apps work too, but the wheel has a much smaller settings
+surface: rotation range, gain, autocenter and combined pedals (plus its own
+wheel image on Info / Testing). The LIGHTSYNC, response-curve and profile
+pages are direct-drive features; see [[G923]].
+
 ## The desktop app: logi-dd-gui (recommended)
 
 Open **logi-dd-gui** from your applications menu. Every wheel setting is on
@@ -161,5 +166,7 @@ echo 65  > "$H/wheel_strength"   # overall FFB strength, percent
 ```
 
 The GUI tool [Oversteer](https://github.com/berarma/oversteer) also
-recognizes many of them through the driver's compatibility aliases. The
-complete attribute reference is the [[Sysfs API Reference]].
+recognizes many of them through the driver's compatibility aliases. On a
+G923 the attributes use the classic names (`range`, `gain`, `autocenter`,
+`combine_pedals`) instead of `wheel_*`. The complete attribute reference is
+the [[Sysfs API Reference]].

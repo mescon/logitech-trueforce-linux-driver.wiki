@@ -23,9 +23,14 @@ permissions, tools) and names the exact fix for anything that fails.
 | No FFB in a DirectInput game (Le Mans Ultimate etc.) | Launch it with `logi-ffb %command%`, which sets up the force-feedback path; without the proxy these games need `PROTON_ENABLE_HIDRAW=0`. See [[Force Feedback in Games]] |
 | TrueForce does not turn on in a game that supports it | Check Logitech's TrueForce files are installed for that game (Setup page), `PROTON_ENABLE_HIDRAW=1` is set, and Steam Input is disabled for the game |
 | Wheel oscillates hard during a load screen | Keep hands clear during AC EVO map loads; the driver damps game-uploaded springs (`wheel_spring_damping`, default 25) to keep the wheel's over-torque failsafe from tripping |
+| G923: no force feedback in a game | Remove `PROTON_ENABLE_HIDRAW=1` from the game's launch options; that recipe is for the RS50 / G PRO and breaks the G923. No launch options, Steam Input off. See [[G923]] |
+| G923: another driver grabbed the wheel | The packaged udev rule reclaims `c266`/`c267`/`c26e` automatically; replug and check `dmesg`. If you run berarma's new-lg4ff, note this driver blacklists it (it races for the same PIDs) |
+| G923 Xbox edition: no input device at all | The wheel is stuck in console mode (`046d:c26d`). Install `usb_modeswitch` and replug; if it still never switches to `c26e`, the out-of-tree `xone` driver may be claiming it first |
 
 (`$H` above is the wheel's sysfs directory:
-`H=$(ls -d /sys/class/hidraw/*/device/wheel_range | head -1 | xargs dirname)`.)
+`H=$(ls -d /sys/class/hidraw/*/device/wheel_range | head -1 | xargs dirname)`.
+On a G923 there are no `wheel_*` files; its classic attributes are listed in
+the [[Sysfs API Reference]].)
 
 ## Behaviors that are not bugs
 
@@ -45,9 +50,9 @@ Open an issue with:
 - your kernel version and distribution,
 - the driver and app versions: all four binaries answer `--version`, and
   `./tools/setup.sh doctor` prints driver and app versions together,
-- `dmesg | grep -iE 'rs50|g pro'` output,
-- `cat "$H/wheel_firmware"` output; firmware-dependent behavior (feature
-  index drift, settings quirks) is tracked against it.
+- `dmesg | grep -iE 'rs50|g pro|g923'` output,
+- `cat "$H/wheel_firmware"` output (RS50 / G PRO); firmware-dependent
+  behavior (feature index drift, settings quirks) is tracked against it.
 
 The Info / Testing page in logi-dd shows serial, firmware, app and driver
 versions in one copyable place.
@@ -62,5 +67,8 @@ The fastest way to improve the driver is to race and report:
 - Real G PRO owners: feel reports on texture routing (`wheel_texture_route`
   tf vs kf) and the rev-light control (`wheel_rev_level`) are the top items
   the project cannot test itself.
-- G923 owners: whether TrueForce works under Proton on your wheel is an open
-  question only you can answer (the G923 shares the TrueForce protocol).
+- G923 PlayStation owners: force feedback and simulated TrueForce are
+  hardware-verified, but feel reports from real races (and any game where
+  something is off) are what tunes them. See [[G923]].
+- G923 Xbox owners: the Xbox edition (`c26d`/`c26e`) is implemented but
+  unverified; a single working / not-working report would settle it.

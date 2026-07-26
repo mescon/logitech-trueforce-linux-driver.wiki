@@ -87,8 +87,10 @@ Testing on hardware the project cannot reach moves the support matrix:
 - a **real G PRO**: texture routing feel (`wheel_texture_route` tf vs kf)
   and the rev-light control (`wheel_rev_level`),
 - a **DirectInput sim** with [[logi-ffb]],
-- a **G923** under Proton with the TrueForce recipe (same TrueForce
-  protocol, unconfirmed),
+- a **G923 Xbox edition** (`c26d`/`c26e`): implemented but unverified; a
+  single working / not-working report settles it (see [[G923]]),
+- a **G923 PlayStation edition** in real races: feel reports on force
+  feedback and simulated TrueForce,
 - any sim from the "expected" list in [[Force Feedback in Games]].
 
 Open an issue with your kernel version, distribution, relevant `dmesg`

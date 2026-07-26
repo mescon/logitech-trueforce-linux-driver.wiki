@@ -6,6 +6,7 @@
 - [[Force Feedback in Games]]
 - [[Configuring the Wheel]]
 - [[Simulated TrueForce]]
+- [[G923]]
 - [[Add a Game]]
 - [[Troubleshooting]]
 - [[Button Reference]]

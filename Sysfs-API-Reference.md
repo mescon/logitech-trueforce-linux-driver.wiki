@@ -18,8 +18,10 @@ H=$(ls -d /sys/class/hidraw/*/device/wheel_range | head -1 | xargs dirname)
 ```
 
 Most attributes are shared between the RS50 and G Pro; per-model exceptions
-are called out inline. The friendly way to drive all of this is
-[[Configuring the Wheel]]; the wire-level encodings live in the
+are called out inline. The **G923** does not have the `wheel_*` surface at
+all: its classic engine exposes five classic-name attributes instead, in
+[its own section below](#g923-classic-engine). The friendly way to drive all
+of this is [[Configuring the Wheel]]; the wire-level encodings live in the
 [[Protocol Specification]].
 
 ## Mode and profile
@@ -289,6 +291,29 @@ similar tools work unmodified:
 | `gain` | 0-65535 | same setting as `wheel_strength`, raw FF_GAIN scale; the two stay in sync |
 | `autocenter` | 0-65535 | a real driver-emulated centring spring (also reachable via evdev `FF_AUTOCENTER`); games that write 0 before taking over FFB correctly disable it |
 | `spring_level` / `damper_level` / `friction_level` | 0-100, default 100 | global output scales for the emulated effect classes; `damper_level` scales game DAMPER effects, the wheel's own firmware damping is `wheel_damping` |
+
+## G923 (classic engine)
+
+The G923 (PlayStation edition, `046d:c266`/`c267`) is driven by a different
+force-feedback engine (ported from new-lg4ff), so it gets the classic
+attribute names on its HID device directory instead of the `wheel_*` surface;
+none of the attributes above exist on it. Oversteer and similar tools work
+unmodified.
+
+| Attribute | Access | Values | Notes |
+|---|---|---|---|
+| `range` | RW | 40-900 | steering rotation range in degrees |
+| `gain` | RW | 0-65535 | master force-feedback gain |
+| `autocenter` | RW | 0-65535 | centring spring strength (also reachable via evdev `FF_AUTOCENTER`); `0` disables |
+| `combine_pedals` | RW | 0-2 | `0` separate (default), `1` gas + brake on one centred axis, `2` gas + clutch; the driver rewrites the input report, released = centre |
+| `ffb_output` | RO | -32768 to 32767 | the engine's live net force (post-gain), `0` when idle; polled by `logi-tf-sim` to mirror force feedback into the TrueForce stream |
+
+The rev LEDs are not sysfs attributes here but standard LED class devices:
+five on/off entries under `/sys/class/leds/` named `<device>::RPM1` to
+`::RPM5`, one per mirrored pair of the 10-LED strip.
+
+The Xbox edition (`046d:c26e`) uses the HID++ force-feedback path instead
+and exposes none of these. More on both editions: [[G923]].
 
 ## Debug
 

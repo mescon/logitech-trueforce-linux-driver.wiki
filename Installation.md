@@ -6,10 +6,15 @@ prefer scripts or run a headless box, there is a command-line path too.
 
 ## Will this work for me?
 
-The driver supports the Logitech **RS50** and the **G PRO Racing Wheel**
-(both the Xbox/PC and PS/PC versions). If you have a G920, G923 or G29, those
-keep working with the in-tree kernel driver; this project is for the
-direct-drive wheels.
+The driver supports the Logitech **RS50**, the **G PRO Racing Wheel** (both
+the Xbox/PC and PS/PC versions), and the **G923** (both editions, with its
+own feature set; see [[G923]]). If you have a G920 or G29, those keep working
+with the in-tree kernel driver; this project does not touch them.
+
+G923 owners: the install below is the same, nothing extra to do. The Xbox
+edition additionally wants the `usb_modeswitch` package (the distro packages
+recommend it) so the wheel can leave its console-only boot mode; details on
+the [[G923]] page.
 
 ## Which do I want?
 
@@ -52,7 +57,7 @@ to set up each game.
 
 To confirm the driver loaded, plug in the wheel; the app's Info / Testing page
 names your wheel model. (If you ever want to check from a terminal, `sudo
-dmesg | grep -iE 'rs50|g pro'` shows the same thing.)
+dmesg | grep -iE 'rs50|g pro|g923'` shows the same thing.)
 
 > **Safety**: this is a direct-drive wheel producing up to 8 Nm. Keep hands
 > clear (or hold the rim) whenever the driver loads, the wheel replugs, or
@@ -92,9 +97,10 @@ carries the terminal app and every helper:
 | openSUSE | OBS repo `home:mescon`, then `sudo zypper install logi-dd` |
 
 After installing, plug in the wheel and check `dmesg` for a line naming your
-wheel model (`RS50 (native):`, `RS50 (G PRO compatibility mode):`, or
-`G PRO:`). The udev rule makes the wheel settings writable for your user
-automatically, so no group membership or extra step is needed.
+wheel model (`RS50 (native):`, `RS50 (G PRO compatibility mode):`, `G PRO:`,
+or `Force feedback support for G923 (classic mode)` on a G923). The udev rule
+makes the wheel settings writable for your user automatically, so no group
+membership or extra step is needed.
 
 ### From source (any distro)
 
@@ -119,7 +125,7 @@ Every line should say PASS; warnings tell you exactly what to run. Then
 replug the wheel's USB cable and check the kernel log:
 
 ```bash
-sudo dmesg | grep -iE 'rs50|g pro'   # expect: "... Force feedback initialized"
+sudo dmesg | grep -iE 'rs50|g pro|g923'   # expect a line naming your wheel
 ```
 
 Building the Rust apps (`logi-dd`, `logi-dd-gui`, `logi-ffb`, `logi-tf-sim`)
@@ -191,4 +197,5 @@ Notes:
 
 - Set your rotation range and strength: [[Configuring the Wheel]].
 - TrueForce in Proton sims: [[Force Feedback in Games]].
+- On a G923: the wheel-specific recipe (no launch options) is on [[G923]].
 - Anything off: [[Troubleshooting]].

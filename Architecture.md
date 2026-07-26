@@ -34,8 +34,16 @@ Source: `mainline/hid-logitech-hidpp.c`, built as the `hid-logitech-dd`
 module (DKMS/akmod in the packages). It is a fork of
 [JacKeTUs/hid-logitech-hidpp](https://github.com/JacKeTUs/hid-logitech-hidpp),
 scoped to the three direct-drive wheel PIDs (`046d:c276`, `046d:c272`,
-`046d:c268`) so it coexists with the in-tree Logitech driver; no blacklisting
-is needed.
+`046d:c268`) plus the G923 PIDs (`046d:c266`/`c267`/`c26e`) so it coexists
+with the in-tree Logitech driver; no blanket blacklisting is needed.
+
+The G923 rides along as a separate code path: `mainline/dd-lg4ff.c` is a
+classic force-feedback engine ported from berarma's new-lg4ff, driving the
+PlayStation edition (`c266`/`c267`) with the classic sysfs names
+(`range`/`gain`/`autocenter`/`combine_pedals`, plus a read-only
+`ffb_output` that `logi-tf-sim` mirrors into the TrueForce stream) and rev
+LEDs as LED class devices. The Xbox edition (`c26e`) instead routes through
+the driver's HID++ 0x8123 force-feedback path. User-facing details: [[G923]].
 
 What it does:
 

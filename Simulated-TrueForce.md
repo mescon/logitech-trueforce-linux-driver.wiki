@@ -14,13 +14,21 @@ speed, throttle, sent over the local network) and plays them through the
 wheel's real TrueForce audio path. That same live data drives the wheel's
 rev-light strip as a live RPM display.
 
+On the **G923** this is the only TrueForce there is: Logitech's own
+TrueForce files do not work for it on Linux (see [[G923]]), so the helper is
+the supported path. It finds a G923 automatically and streams to the wheel's
+own TrueForce interface, mirroring the live force-feedback output into the
+stream so haptics and force feedback agree instead of fighting.
+
 ## What you feel
 
 An engine note through the wheel rim: a fundamental tone at the engine's
 firing rate plus harmonics, louder with throttle, present at idle, silent
 when the engine is off. The rev LEDs fill with RPM (on the RS50 using your
 active LIGHTSYNC slot's colors and direction; on a real G PRO rim the onboard
-profile owns the colors).
+profile owns the colors). On a G923 the helper drives the
+five LED pairs of the strip directly (they are also standard Linux LEDs,
+see [[G923]]).
 
 ## Supported games
 
@@ -64,6 +72,7 @@ the Setup page edits it for you):
 | `leds` | drive the rev-light display from telemetry RPM | on |
 | `port.codemasters`, `port.pcars` | the ports it listens on | 20777 / 5606 |
 | `game.<id>.enabled`, `game.<id>.intensity` | per-game override, applied on top of the master | on / 100 |
+| `g923.ffb_invert` | G923 only: sign of the mirrored force-feedback value in the stream (hardware-calibrated; leave alone unless forces and haptics visibly disagree) | 1 |
 
 **Intensity** is master x per-game, so you can set a global comfort level and
 trim individual games. **Pitch** is the one to play with if the engine feel
