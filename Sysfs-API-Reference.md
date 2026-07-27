@@ -218,7 +218,7 @@ The pedal unit is a separate MCU (HID++ sub-device `0x02`) applying a
 with a two-plateau curve). Each pedal `<p>` in {`throttle`, `brake`,
 `clutch`} has three attributes. **They all write the single curve the axis
 holds, so the last write wins**; to combine a deadzone with a custom shape,
-author it as one `_curve` upload (what the logi-dd editor does).
+author it as one `_curve` upload (what the logi-wheel editor does).
 
 ### wheel_&lt;p&gt;_curve (RW)
 
@@ -310,7 +310,13 @@ unmodified.
 
 The rev LEDs are not sysfs attributes here but standard LED class devices:
 five on/off entries under `/sys/class/leds/` named `<device>::RPM1` to
-`::RPM5`, one per mirrored pair of the 10-LED strip.
+`::RPM5`, one per mirrored pair of the 10-LED strip (`RPM1` the outermost
+pair). `logi-tf-sim` writes them directly to run the rev display from a
+game's telemetry.
+
+`gain` and `autocenter` keep their raw scale in sysfs. logi-wheel and
+logi-wheel-gui present them as percentages in their own UI only, so
+Oversteer and anything scripting these files are unaffected.
 
 The Xbox edition (`046d:c26e`) uses the HID++ force-feedback path instead
 and exposes none of these. More on both editions: [[G923]].

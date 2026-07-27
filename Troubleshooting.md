@@ -13,18 +13,20 @@ permissions, tools) and names the exact fix for anything that fails.
 
 | Symptom | Fix |
 |---|---|
+| `logi-dd` is gone / where is the app? | It is called `logi-wheel` (and `logi-wheel-gui`) since 0.20.0. Packages upgrade in place and the old names remain as symlinks, so nothing you already run should break; see [[Installation]] |
 | No `wheel_*` files, no FFB (wheel grabbed by `hid-generic`) | The module did not bind. Confirm it is loaded (`lsmod \| grep hid_logitech_dd`), replug the wheel, check `dmesg`. From a checkout: `sudo ./tools/rebind-wheel.sh` |
-| Settings writes return "permission denied" | Add yourself to the `input` group: `sudo usermod -aG input "$USER"`, then log out and back in |
-| Force feedback pulls the wrong way | A native game and a Wine/Proton game can want opposite signs: toggle **Invert constant force** in logi-dd (the `wheel_ffb_constant_sign` attribute) |
+| Settings writes return "permission denied" | The udev rule that grants your desktop user access is missing or not applied. Run `./tools/setup.sh doctor`, then replug the wheel; no group membership is needed |
+| Force feedback pulls the wrong way | A native game and a Wine/Proton game can want opposite signs: toggle **Invert constant force** in logi-wheel (the `wheel_ffb_constant_sign` attribute) |
 | A game stops seeing the wheel after a driver reload | Restart Steam completely; its device list goes stale across reloads |
 | Rotation snaps to 90° at session start | Some games reset it themselves; the driver restores your range automatically within about 20 seconds (`dmesg` shows `rotation range changed externally` then `rotation range auto-restored`). Re-apply the game's own steering-lock setting so it stops pushing 90°. If you ever end up **stuck** at 90, that is a bug worth reporting |
-| Steering feels off-center | Hold the rim physically straight, then `echo 1 > "$H/wheel_calibrate_here"` (or the Calibrate action in logi-dd) |
+| Steering feels off-center | Hold the rim physically straight, then `echo 1 > "$H/wheel_calibrate_here"` (or the Calibrate action in logi-wheel) |
 | Rumble shakes the steering instead of buzzing the rim | Check `cat "$H/wheel_texture_route"` says `tf`; texture belongs on the haptic channel |
 | No FFB in a DirectInput game (Le Mans Ultimate etc.) | Launch it with `logi-ffb %command%`, which sets up the force-feedback path; without the proxy these games need `PROTON_ENABLE_HIDRAW=0`. See [[Force Feedback in Games]] |
 | TrueForce does not turn on in a game that supports it | Check Logitech's TrueForce files are installed for that game (Setup page), `PROTON_ENABLE_HIDRAW=1` is set, and Steam Input is disabled for the game |
 | Wheel oscillates hard during a load screen | Keep hands clear during AC EVO map loads; the driver damps game-uploaded springs (`wheel_spring_damping`, default 25) to keep the wheel's over-torque failsafe from tripping |
 | G923: no force feedback in a game | Remove `PROTON_ENABLE_HIDRAW=1` from the game's launch options; that recipe is for the RS50 / G PRO and breaks the G923. No launch options, Steam Input off. See [[G923]] |
 | G923: another driver grabbed the wheel | The packaged udev rule reclaims `c266`/`c267`/`c26e` automatically; replug and check `dmesg`. If you run berarma's new-lg4ff, note this driver blacklists it (it races for the same PIDs) |
+| G923: settings missing from the app (LIGHTSYNC, curves, profile slots, mode toggle) | Not a fault: the apps hide what a wheel does not have, and those are direct-drive features. The G923's four settings, desktop profiles and the tests are all there. See [[G923]] |
 | G923 Xbox edition: no input device at all | The wheel is stuck in console mode (`046d:c26d`). Install `usb_modeswitch` and replug; if it still never switches to `c26e`, the out-of-tree `xone` driver may be claiming it first |
 
 (`$H` above is the wheel's sysfs directory:
@@ -54,8 +56,9 @@ Open an issue with:
 - `cat "$H/wheel_firmware"` output (RS50 / G PRO); firmware-dependent
   behavior (feature index drift, settings quirks) is tracked against it.
 
-The Info / Testing page in logi-dd shows serial, firmware, app and driver
-versions in one copyable place.
+The Info / Testing page (where logi-wheel and logi-wheel-gui open) shows the
+wheel's name, serial and firmware plus the app and driver versions in one
+copyable place.
 
 ## Help the project by racing
 

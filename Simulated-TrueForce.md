@@ -36,18 +36,24 @@ Any game that broadcasts its live data in one of these formats:
 
 | Format | Default port | Games |
 |---|---|---|
-| Codemasters / EA float array | 20777 | DiRT Rally 2.0 and the classic Codemasters format titles |
+| Codemasters / EA float array | 20777 | DiRT Rally 2.0, DiRT 4 and the classic Codemasters format titles |
 | Project CARS 2 | 5606 | Project CARS 2, Automobilista 2 |
+| Modern EA F1 | 20777 | F1 22 through F1 25 |
+| EA Sports WRC | 20777 | EA Sports WRC |
+| OutGauge | 4444 | BeamNG.drive |
 
-The helper listens quietly and detects the game automatically; both ports can
-be changed.
+The helper listens on all of those at once, quietly, and detects the game
+from the packets themselves; every port can be changed. It also accepts a
+small relay protocol (port 20780) for shared-memory sims such as iRacing and
+rFactor 2, which need a Wine-side relay to feed it; that relay is still in
+progress.
 
 Playing something else that sends UDP telemetry? See [[Add a Game]] for how
 to capture it and help get it added.
 
 ## Enabling it, per game
 
-1. Open the **Setup** page in logi-dd-gui or logi-dd (see
+1. Open the **Setup** page in logi-wheel-gui or logi-wheel (see
    [[Configuring the Wheel]]) and find the **Simulated TrueForce** panel:
    master switch, helper start/stop, and a per-game list with individual
    enables and intensities.
@@ -61,8 +67,9 @@ to capture it and help get it added.
 
 ## The knobs
 
-Configuration lives in `~/.config/logi-dd/tf-sim.conf` (plain `key=value`;
-the Setup page edits it for you):
+Configuration lives in `~/.config/logi-wheel/tf-sim.conf` (or
+`$XDG_CONFIG_HOME/logi-wheel/` if you set that; plain `key=value`, and the
+Setup page edits it for you):
 
 | Key | Meaning | Default |
 |---|---|---|
@@ -70,7 +77,7 @@ the Setup page edits it for you):
 | `intensity` | master intensity, 0-100 | 60 |
 | `pitch` | felt rev rate, 10-200 percent. 100 puts the fundamental at the crank rate (rpm/60 Hz); lower feels like a slower, heavier engine | 50 |
 | `leds` | drive the rev-light display from telemetry RPM | on |
-| `port.codemasters`, `port.pcars` | the ports it listens on | 20777 / 5606 |
+| `port.codemasters` (also serves F1 and EA Sports WRC), `port.pcars`, `port.beamng`, `port.relay` | the ports it listens on | 20777 / 5606 / 4444 / 20780 |
 | `game.<id>.enabled`, `game.<id>.intensity` | per-game override, applied on top of the master | on / 100 |
 | `g923.ffb_invert` | G923 only: sign of the mirrored force-feedback value in the stream (hardware-calibrated; leave alone unless forces and haptics visibly disagree) | 1 |
 
@@ -92,9 +99,9 @@ direct-drive wheel.
   helper only plays while the game's data is flowing, and games with native
   TrueForce support stream their own effects directly without using the
   simulation.
-- The rev-light feeder paces itself (it updates at most every ~160 ms, and
-  only when the level changes) because faster bursts would overwhelm the
-  wheel; see [[Simulated TrueForce Internals]] for why.
+- The rev-light feeder runs at G HUB's own cadence (~60 Hz), writing only
+  when the level actually changes, so a rev sweep keeps up with the engine;
+  see [[Simulated TrueForce Internals]].
 - The helper plays through [[libtrueforce]], the project's own version of
   Logitech's TrueForce support.
 

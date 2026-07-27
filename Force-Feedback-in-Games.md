@@ -89,7 +89,7 @@ logitech-trueforce-install-shim --all-steam
 
 Games installed later: re-run that command (safe to repeat), or use
 `--prefix /path/to/pfx` for non-Steam Proton folders (Heroic, Lutris). The
-Setup page in logi-dd-gui / logi-dd manages this per game too; see
+Setup page in logi-wheel-gui / logi-wheel manages this per game too; see
 [[Configuring the Wheel]].
 
 ### 2. Per-game Steam setup
@@ -135,10 +135,11 @@ DirectInput game, reports are very welcome. Technical details in [[logi-ffb]].
 ## Games without TrueForce: simulate it
 
 For games with no built-in TrueForce that broadcast their live data (engine
-RPM, speed, throttle) over the local network (DiRT Rally 2.0, Automobilista 2,
-Project CARS 2, and other Codemasters-format titles), `logi-tf-sim` builds
-engine haptics from live RPM and throttle, and drives the rev LEDs to match.
-See [[Simulated TrueForce]].
+RPM, speed, throttle) over the local network (DiRT Rally 2.0 and the other
+Codemasters-format titles, Automobilista 2, Project CARS 2, the modern EA F1
+games, EA Sports WRC, BeamNG.drive), `logi-tf-sim` builds engine haptics from
+live RPM and throttle, and drives the rev LEDs to match. See
+[[Simulated TrueForce]].
 
 ## On a G923: ignore the launch options above
 

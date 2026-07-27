@@ -1,7 +1,7 @@
 # Simulated TrueForce Internals
 
 How `logi-tf-sim` works inside. The user-facing guide is
-[[Simulated TrueForce]]; the crate is `userspace/logi-dd/crates/tf-sim`
+[[Simulated TrueForce]]; the crate is `userspace/logi-wheel/crates/tf-sim`
 (binary `logi-tf-sim`).
 
 ## Layering
@@ -10,25 +10,30 @@ The crate is deliberately layered so each piece is testable pure:
 
 | Module | Role |
 |---|---|
-| `codemasters`, `pcars` | pure `&[u8] -> Option<(game id, Telemetry)>` packet parsers, fixture-tested |
+| `codemasters`, `pcars`, `f1`, `beamng`, `wrc` | pure `&[u8] -> Option<(game id, Telemetry)>` packet parsers, fixture-tested |
+| `relay` | listener for the shared-memory relay protocol (same pipeline, different source) |
 | `telemetry` | the normalized sample all parsers decode into |
 | `synth` | pure engine-note generator (1 kHz sample stream) |
-| `config` | the `~/.config/logi-dd/tf-sim.conf` key=value store |
+| `config` | the `~/.config/logi-wheel/tf-sim.conf` key=value store |
 | `tf` | safe wrapper over the libtrueforce FFI (stream lifecycle) |
-| `leds` | the rev-display feeder (`wheel_rev_level` via sysfs) |
+| `leds` | the rev-display feeder (`wheel_rev_level` on a DD wheel, LED classdevs on a G923) |
 | `daemon` | the UDP listen / synthesize / watchdog loop |
 | `sweep` | the `--sweep` hardware-test mode (synthetic RPM sweep) |
+| `capture` | the `capture` mode that records a game's packets for [[Add a Game]] |
 
 ## Telemetry parsers
 
-Two wire formats, each on its own UDP port, both parsed permissively (a
-malformed packet is skipped, never fatal):
+Several wire formats, all parsed permissively (a malformed packet is
+skipped, never fatal):
 
 - **Codemasters / EA float array** (default port 20777): the classic format
-  spoken by DiRT Rally 2.0 and the older Codemasters titles.
+  spoken by DiRT Rally 2.0, DiRT 4 and the older Codemasters titles.
+- **Modern EA F1** and **EA Sports WRC**: also on port 20777, told apart
+  from the classic format by their packet shape.
 - **Project CARS 2** (default port 5606): also spoken by Automobilista 2.
+- **OutGauge** (default port 4444): BeamNG.drive.
 
-Both normalize into one `Telemetry` sample:
+All normalize into one `Telemetry` sample:
 
 ```rust
 pub struct Telemetry {
@@ -64,27 +69,33 @@ packet, see [[TrueForce Protocol]]); the synth only produces samples.
 
 ## The rev-LED consumer
 
-`leds::RevLeds` mirrors telemetry RPM onto the wheel's rev display through
-the driver's `wheel_rev_level` sysfs attribute (0-10 LEDs lit; on the RS50
-the fill uses the active LIGHTSYNC slot's colors and direction, on a real
-G PRO rim the onboard profile owns the colors).
+`leds::RevLeds` mirrors telemetry RPM onto the wheel's rev display, with two
+backends picked at discovery time:
+
+- **DD wheels** (RS50, real G PRO): the driver's `wheel_rev_level` sysfs
+  attribute (0-10 LEDs lit; on the RS50 the fill uses the active LIGHTSYNC
+  slot's colors and direction, on a real G PRO rim the onboard profile owns
+  the colors).
+- **G923**: no such attribute, so the feeder writes the five `::RPM1` to
+  `::RPM5` LED classdevs directly (RPM1 the outermost pair, RPM5 the
+  innermost), mapping the same 0-10 level onto the 5 mirrored pairs and
+  touching each brightness file only when its own on/off state changes.
 
 - Level = `round(10 * rpm / max_rpm)`, clamped 0-10; a missing or zero
   redline reads as 0 so a car that never reported its limiter shows a dark
   strip instead of a division artifact.
-- **Pacing**: writes are rate-limited to one per ~160 ms and skipped while
-  the level is unchanged. Faster bursts would starve the wheel's shared
-  HID++ command processor and can cut FFB out (see [[Protocol LIGHTSYNC]]);
-  the driver additionally coalesces on its side.
-- Discovery honors `LOGI_DD_SYSFS_DIR` (the same development override the
-  logi-dd frontends use), falling back to a scan of
-  `/sys/bus/hid/devices/*/wheel_rev_level`.
-- Everything is best-effort: a wheel without the attribute, a failed write
+- **Pacing**: writes are rate-limited to ~16 ms (~60 Hz, G HUB's measured
+  rev cadence) and skipped while the level is unchanged; the driver
+  coalesces on its side and enforces its own ~10 ms floor.
+- Discovery honors `LOGI_WHEEL_SYSFS_DIR` (the same development override the
+  logi-wheel frontends use), falling back to a scan of
+  `/sys/bus/hid/devices/*/wheel_rev_level` and of `/sys/class/leds`.
+- Everything is best-effort: a wheel with neither backend, a failed write
   or a missing driver never disturbs the TrueForce stream riding alongside.
 
 ## The daemon loop
 
-- Listens on both UDP ports simultaneously; idle until telemetry arrives.
+- Listens on every telemetry port simultaneously; idle until data arrives.
 - On the first valid sample from an enabled game, ensures a libtrueforce
   session (which runs the 68-packet two-pass init, see
   [[TrueForce Protocol]]) and starts streaming synthesized samples.
@@ -105,4 +116,4 @@ is consent-gated in the UIs because it moves a strong direct-drive wheel.
 The parsers and synth are pure and covered by fixture tests
 (`crates/tf-sim/tests`); the LED feeder takes an injected clock and an
 explicit attribute path so tests drive it against a temp file. Run the lot
-with `cargo test -p tf-sim` in `userspace/logi-dd`.
+with `cargo test -p tf-sim` in `userspace/logi-wheel`.

@@ -5,29 +5,40 @@ rotation range, force-feedback strength and filters, TrueForce level,
 LIGHTSYNC LEDs, onboard profiles, and per-pedal / steering / handbrake
 response curves.
 
-Most people do all of this from **logi-dd-gui**, the desktop app, so this
+Most people do all of this from **logi-wheel-gui**, the desktop app, so this
 page leads with it. If you prefer the command line or run a headless box,
-the terminal app (**logi-dd**) has the same feature set and is covered in
+the terminal app (**logi-wheel**) has the same feature set and is covered in
 [Prefer the command line?](#prefer-the-command-line) below, along with the
 raw sysfs files underneath.
 
-Both apps find the wheel automatically and edit settings live. Writing
-settings needs your user in the `input` group (`sudo usermod -aG input
-"$USER"`, then log out and back in).
+Both apps find the wheel automatically and edit settings live. The packaged
+udev rule already makes the settings writable for your desktop user, so
+there is no group to join; if writes are refused, that rule is missing
+(`./tools/setup.sh doctor` says so).
 
-On a **G923** both apps work too, but the wheel has a much smaller settings
-surface: rotation range, gain, autocenter and combined pedals (plus its own
-wheel image on Info / Testing). The LIGHTSYNC, response-curve and profile
-pages are direct-drive features; see [[G923]].
+Both apps show only what your wheel actually has: settings, views and
+actions the hardware does not support are hidden rather than shown greyed
+out. On a **G923** that leaves a much smaller surface: rotation range, gain,
+autocenter and combined pedals, plus its own wheel image and button labels
+on Info / Testing. LIGHTSYNC, response curves, onboard profile slots and the
+desktop/onboard mode toggle are direct-drive features and do not appear; see
+[[G923]]. Desktop profiles work on every wheel, including ones with no
+onboard slots.
 
-## The desktop app: logi-dd-gui (recommended)
+Gain and autocenter are shown as a percentage in both apps, because 0-65535
+is not a useful thing to type. The sysfs files keep their raw scale, so
+Oversteer and any script you have already written are unaffected.
 
-Open **logi-dd-gui** from your applications menu. Every wheel setting is on
-one page, grouped by category, with live values read from the wheel; change a
-value and it applies to the wheel straight away. This is the whole workflow:
-open the app, click through the pages, no terminal needed.
+## The desktop app: logi-wheel-gui (recommended)
 
-![logi-dd-gui settings](images/logi-dd.png)
+Open **logi-wheel-gui** from your applications menu. It starts on Info /
+Testing, so the first thing you see is the wheel it found. Every wheel
+setting is on one page, grouped by category, with live values read from the
+wheel; change a value and it applies to the wheel straight away. This is the
+whole workflow: open the app, click through the pages, no terminal needed.
+Views longer than the window scroll, with a scrollbar to show it.
+
+![logi-wheel-gui settings](images/logi-wheel.png)
 
 Highlights:
 
@@ -35,15 +46,16 @@ Highlights:
   curves: drag control points, set deadzones, watch the composed curve, then
   upload it.
 
-  ![logi-dd-gui curve editor](images/logi-dd-curve-editor.png)
+  ![logi-wheel-gui curve editor](images/logi-wheel-curve-editor.png)
 
 - **LIGHTSYNC editor** with per-slot colors (HSV picker), effect, brightness
   and animation direction. Changes apply to the wheel immediately.
-- **Info / Testing** doubles as a live input tester: a rotating wheel
-  diagram, button and pedal readouts (does this button reach the computer?),
-  plus guarded, cancelable force simulations.
+- **Info / Testing**, the page the app opens on: the wheel's name, serial and
+  firmware in one copyable block, a live input tester (rotating wheel
+  diagram, button and pedal readouts, so you can answer "does this button
+  reach the computer?"), and the two self-tests described below.
 
-  ![logi-dd-gui Info / Testing](images/logi-dd-info-testing.png)
+  ![logi-wheel-gui Info / Testing](images/logi-wheel-info-testing.png)
 
 - **Setup** is where you turn on the game feel. There are three distinct
   things here, and it helps to keep them straight:
@@ -63,29 +75,52 @@ Highlights:
   See [[Force Feedback in Games]] for the plain-English explainer, and
   [[Simulated TrueForce]] for the helper in detail.
 
-  ![logi-dd-gui Setup](images/logi-dd-setup.png)
+  ![logi-wheel-gui Setup](images/logi-wheel-setup.png)
 
-- **Profiles**: onboard mode shows the wheel's five named slots (renameable);
-  desktop mode manages computer-side presets you can save, apply and delete.
+- **Profiles**: on a wheel with onboard slots, onboard mode shows its five
+  named slots (renameable); desktop mode manages computer-side presets you
+  can save, apply and delete. A wheel with no onboard slots gets the desktop
+  presets only.
+
+## The self-tests
+
+Info / Testing carries two guarded tests, in both apps: a **force-feedback**
+sequence and a **TrueForce texture** sequence. Each shows its whole plan up
+front, then walks the steps one at a time, with a countdown before each step
+and a state next to it (pending, running, done, skipped), so nothing moves
+before you know what it is about to do.
+
+The force sequence covers constant force in both directions, a rising ramp,
+spring, damper, friction and inertia, the sine / square / triangle /
+sawtooth waveforms, an envelope fade in and out, two effects playing at
+once, and gain and autocenter demos. Anything your wheel's engine does not
+advertise is marked skipped rather than run: on a G923 that is friction. The
+texture sequence is four rising steps on the TrueForce channel, from a slow,
+heavy rumble to a fine, high-frequency buzz.
+
+Both are consent-gated and cancelable at any point. Hold the rim first; on a
+direct-drive wheel these are real forces.
 
 ## Prefer the command line?
 
 If you run headless, live in an SSH session, or just prefer a terminal, the
-rest of this page is for you. The terminal app **logi-dd** has the same
+rest of this page is for you. The terminal app **logi-wheel** has the same
 feature set as the desktop app, and everything both apps set is also a plain
 sysfs file you can script directly (see [[Sysfs API Reference]]). Desktop-app
 users can stop here.
 
 The TUI is a sidebar of views plus a content pane; the number keys jump
-straight to a view. Values are typed and validated before they reach the
-wheel, so an out-of-range value is rejected in the UI instead of erroring at
-the device.
+straight to a view. It starts on Info / Testing, naming the wheel it found.
+Values are typed and validated before they reach the wheel, so an
+out-of-range value is rejected in the UI instead of erroring at the device.
+A view taller than the terminal scrolls, with a scrollbar to show it.
 
-![logi-dd settings view](images/tui-settings.png)
+![logi-wheel settings view](images/tui-settings.png)
 
-Settings that only apply in desktop or onboard mode are flagged, and the app
-can switch the wheel between the two (the `d` key). A write that needs the
-other mode tells you so instead of failing silently.
+On a wheel with a desktop / onboard split, settings that only apply in one
+mode are flagged and the app can switch between the two (the `d` key); a
+write that needs the other mode tells you so instead of failing silently. A
+wheel without that split (the G923) has no mode toggle at all.
 
 ### Keys
 
@@ -93,7 +128,7 @@ Press `?` at any time for the complete key list of the current context; the
 in-app overlay and the footer render from the same table, so they are the
 authoritative reference.
 
-![logi-dd help overlay](images/tui-help.png)
+![logi-wheel help overlay](images/tui-help.png)
 
 **Global** (whenever no text entry is open)
 
@@ -119,7 +154,7 @@ Opens on any curve setting (steering, per-pedal, handbrake). Up/Down move
 between fields (point, input, output, lower deadzone, upper deadzone),
 Left/Right adjust, `+`/`-` add or delete a point, Enter uploads the curve:
 
-![logi-dd curve editor](images/tui-curve.png)
+![logi-wheel curve editor](images/tui-curve.png)
 
 ### LIGHTSYNC
 
@@ -127,22 +162,23 @@ The LIGHTSYNC view composes each custom slot: colors per LED, effect,
 brightness, animation direction. The strip preview mirrors what the wheel
 shows, and changes apply live:
 
-![logi-dd LIGHTSYNC view](images/tui-lightsync.png)
+![logi-wheel LIGHTSYNC view](images/tui-lightsync.png)
 
 The color picker paints individual LEDs from a palette or hex entry. Tab
 switches between the strip and the palette, Enter paints the selected LED,
 `a` paints all, `p` paints the LED and its mirror pair (for the symmetric
 directions), `x` opens hex entry, and `w` writes the strip to the wheel:
 
-![logi-dd LED color picker](images/tui-colorpicker.png)
+![logi-wheel LED color picker](images/tui-colorpicker.png)
 
 ### Info / Testing
 
-Serial, firmware, app and driver versions (copyable with `c`, handy for bug
-reports), a live input monitor, and guarded force simulations (`f` for a
-force-feedback sim, `t` for a TrueForce texture sim, both consent-gated):
+The startup view: wheel name, serial, firmware, app and driver versions
+(copyable with `c`, handy for bug reports), a live input monitor, and the
+[self-tests](#the-self-tests) (`f` for the force-feedback sequence, `t` for
+the TrueForce texture one, both consent-gated):
 
-![logi-dd Info / Testing view](images/tui-info.png)
+![logi-wheel Info / Testing view](images/tui-info.png)
 
 ### Setup
 
@@ -151,7 +187,7 @@ removal of Logitech's TrueForce files across your detected Proton games, the
 folder those files live in, a game compatibility table, and the
 simulated-TrueForce helper controls:
 
-![logi-dd Setup view](images/tui-setup.png)
+![logi-wheel Setup view](images/tui-setup.png)
 
 ## Scripting and other tools
 

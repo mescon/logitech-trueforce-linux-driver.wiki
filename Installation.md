@@ -16,9 +16,23 @@ edition additionally wants the `usb_modeswitch` package (the distro packages
 recommend it) so the wheel can leave its console-only boot mode; details on
 the [[G923]] page.
 
+## Renamed in 0.20.0: logi-dd is now logi-wheel
+
+The settings app changed name: `logi-dd` is now **`logi-wheel`**, and
+`logi-dd-gui` is now **`logi-wheel-gui`**. The driver, `logi-ffb` and
+`logi-tf-sim` keep their names. ("dd" meant direct drive, and the app now
+configures the belt-driven G923 too.)
+
+Existing installs upgrade in place: the new packages replace the old ones
+through your package manager, and `logi-dd` / `logi-dd-gui` stay behind as
+symlinks, so old scripts, launch options and desktop shortcuts keep working.
+Your profiles and `tf-sim.conf` are copied from `~/.config/logi-dd` to
+`~/.config/logi-wheel` the first time the app needs them, leaving the old
+files where they are.
+
 ## Which do I want?
 
-- **Most people: the desktop app.** Install `logi-dd-gui` and you get
+- **Most people: the desktop app.** Install `logi-wheel-gui` and you get
   everything (the driver, the settings app, and the game helpers) from one
   package. You do the rest from inside the app: no terminal beyond the single
   install command and one one-time permission step. Start here.
@@ -28,16 +42,16 @@ the [[G923]] page.
 
 ## Install (recommended): the desktop app
 
-Install the `logi-dd-gui` package for your distribution. It pulls in the
+Install the `logi-wheel-gui` package for your distribution. It pulls in the
 driver and the helpers automatically, so this one command installs the whole
 stack and adds a menu entry:
 
 | Distribution | Install |
 |---|---|
-| Arch, CachyOS, Manjaro | `paru -S logi-dd-gui` (AUR, or your AUR helper) |
-| Debian, Ubuntu, Mint, Pop!_OS | download the `.deb`s from [Releases](https://github.com/mescon/logitech-trueforce-linux-driver/releases), then `sudo apt install ./logitech-trueforce-dkms_*.deb ./logi-dd_*.deb ./logi-dd-gui_*.deb` |
-| Fedora, Nobara | `sudo dnf copr enable mescon/logitech-trueforce && sudo dnf install akmod-logitech-trueforce logi-dd-gui` |
-| openSUSE | OBS repo `home:mescon`, then `sudo zypper install logi-dd-gui` |
+| Arch, CachyOS, Manjaro | `paru -S logi-wheel-gui` (AUR, or your AUR helper) |
+| Debian, Ubuntu, Mint, Pop!_OS | download the `.deb`s from [Releases](https://github.com/mescon/logitech-trueforce-linux-driver/releases), then `sudo apt install ./logitech-trueforce-dkms_*.deb ./logi-wheel_*.deb ./logi-wheel-gui_*.deb` |
+| Fedora, Nobara | `sudo dnf copr enable mescon/logitech-trueforce && sudo dnf install akmod-logitech-trueforce logi-wheel-gui` |
+| openSUSE | OBS repo `home:mescon`, then `sudo zypper install logi-wheel-gui` |
 | Bazzite, Silverblue, Kinoite | atomic; see [the atomic section below](#atomic--immutable-distros-bazzite-silverblue-kinoite) |
 | Others | build from source (in the manual section below) |
 
@@ -45,19 +59,22 @@ stack and adds a menu entry:
 
 No terminal step is needed. The package sets up permissions so the app can
 control the wheel as your normal user. Plug in the wheel and open
-**logi-dd-gui** from your applications menu. Everything else lives in the app:
+**logi-wheel-gui** from your applications menu. Everything else lives in the app:
 
+- **Info / Testing**, the page it opens on: your wheel's name, serial and
+  firmware, a live input tester, and the guarded force and TrueForce
+  self-tests.
 - **Setup** page: force feedback, TrueForce and per-game setup (see below).
-- The other pages: rotation range, strength, LIGHTSYNC LEDs, response curves,
-  profiles and a live input tester.
+- The other pages: rotation range, strength, LIGHTSYNC LEDs, response curves
+  and profiles. Settings your wheel does not have are simply not shown.
 
 See [[Configuring the Wheel]] for a tour of the app, and
 [[Force Feedback in Games]] for what force feedback and TrueForce are and how
 to set up each game.
 
-To confirm the driver loaded, plug in the wheel; the app's Info / Testing page
-names your wheel model. (If you ever want to check from a terminal, `sudo
-dmesg | grep -iE 'rs50|g pro|g923'` shows the same thing.)
+Your wheel named on that first page means the driver loaded. (If you ever
+want to check from a terminal, `sudo dmesg | grep -iE 'rs50|g pro|g923'`
+shows the same thing.)
 
 > **Safety**: this is a direct-drive wheel producing up to 8 Nm. Keep hands
 > clear (or hold the rim) whenever the driver loads, the wheel replugs, or
@@ -78,23 +95,23 @@ Dependencies pull the rest automatically, so you normally install just one:
 | Package | Contents | Install it when |
 |---|---|---|
 | `logitech-trueforce-dkms` (akmod on Fedora) | the kernel driver + udev rules | you only want the wheel to work; games and sysfs are enough |
-| `logi-dd` | the terminal settings app, `logi-ffb` (force feedback for DirectInput games), `logi-tf-sim` (the simulated-TrueForce background helper), and the tool that installs Logitech's TrueForce files into your games | a headless or terminal-first setup; depends on the driver package |
-| `logi-dd-gui` | the desktop settings app, menu entry and icon | a desktop; depends on `logi-dd`, so this one package installs everything |
+| `logi-wheel` | the terminal settings app, `logi-ffb` (force feedback for DirectInput games), `logi-tf-sim` (the simulated-TrueForce background helper), and the tool that installs Logitech's TrueForce files into your games | a headless or terminal-first setup; depends on the driver package |
+| `logi-wheel-gui` | the desktop settings app, menu entry and icon | a desktop; depends on `logi-wheel`, so this one package installs everything |
 
 All channels are DKMS/akmod-based: the kernel module rebuilds automatically on
 kernel upgrades.
 
 ### Distro packages (headless / terminal-only)
 
-For a box with no desktop, install `logi-dd` instead of `logi-dd-gui`; it
+For a box with no desktop, install `logi-wheel` instead of `logi-wheel-gui`; it
 carries the terminal app and every helper:
 
 | Distribution | Install |
 |---|---|
-| Arch, CachyOS, Manjaro | `paru -S logi-dd` (pulls the driver too) |
-| Debian, Ubuntu, Mint, Pop!_OS | download the `.deb`s from [Releases](https://github.com/mescon/logitech-trueforce-linux-driver/releases), then `sudo apt install ./logitech-trueforce-dkms_*.deb ./logi-dd_*.deb` |
-| Fedora, Nobara | `sudo dnf copr enable mescon/logitech-trueforce && sudo dnf install akmod-logitech-trueforce logi-dd` |
-| openSUSE | OBS repo `home:mescon`, then `sudo zypper install logi-dd` |
+| Arch, CachyOS, Manjaro | `paru -S logi-wheel` (pulls the driver too) |
+| Debian, Ubuntu, Mint, Pop!_OS | download the `.deb`s from [Releases](https://github.com/mescon/logitech-trueforce-linux-driver/releases), then `sudo apt install ./logitech-trueforce-dkms_*.deb ./logi-wheel_*.deb` |
+| Fedora, Nobara | `sudo dnf copr enable mescon/logitech-trueforce && sudo dnf install akmod-logitech-trueforce logi-wheel` |
+| openSUSE | OBS repo `home:mescon`, then `sudo zypper install logi-wheel` |
 
 After installing, plug in the wheel and check `dmesg` for a line naming your
 wheel model (`RS50 (native):`, `RS50 (G PRO compatibility mode):`, `G PRO:`,
@@ -128,7 +145,7 @@ replug the wheel's USB cable and check the kernel log:
 sudo dmesg | grep -iE 'rs50|g pro|g923'   # expect a line naming your wheel
 ```
 
-Building the Rust apps (`logi-dd`, `logi-dd-gui`, `logi-ffb`, `logi-tf-sim`)
+Building the Rust apps (`logi-wheel`, `logi-wheel-gui`, `logi-ffb`, `logi-tf-sim`)
 from source needs Rust 1.88 or newer (1.92 for the GUI); on distributions
 whose packaged rustc is older, install the toolchain with
 [rustup](https://rustup.rs) first. The prebuilt packages do not need Rust at

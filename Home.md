@@ -1,4 +1,4 @@
-<img src="images/logo.png" align="right" width="120" alt="logi-dd logo"/>
+<img src="images/logo.png" align="right" width="120" alt="logi-wheel logo"/>
 
 # Logitech TrueForce Linux Driver
 
@@ -8,12 +8,12 @@ TrueForce haptics (built in where a game supports it, and a simulated version
 built from a game's live data for titles without it), a live RPM rev-light
 display, LIGHTSYNC LED control, and G HUB-equivalent wheel settings to Linux,
 including in Proton/Wine games, all managed from a desktop app
-(**logi-dd-gui**) or a terminal one (**logi-dd**).
+(**logi-wheel-gui**) or a terminal one (**logi-wheel**).
 
-**Quick start:** `paru -S logi-dd-gui` on Arch and friends, or see
+**Quick start:** `paru -S logi-wheel-gui` on Arch and friends, or see
 [[Installation]] for your distribution. Then plug in the wheel and race.
 
-![logi-dd-gui settings](images/logi-dd.png)
+![logi-wheel-gui settings](images/logi-wheel.png)
 
 > Not a direct-drive wheel? The belt-driven **G920** is already served by the
 > in-tree `hid-logitech-hidpp` driver and does not need this one. The **G923**
@@ -54,7 +54,7 @@ its own page: [[G923]].
 ## For users
 
 Start here if you own one of these wheels and want it working. Most people
-want the desktop app: install `logi-dd-gui` (it pulls in everything) and do
+want the desktop app: install `logi-wheel-gui` (it pulls in everything) and do
 the rest from the app, no terminal needed beyond one install command.
 
 **New here?** In plain English: **force feedback** is the physical force you
@@ -67,7 +67,7 @@ can simulate it. Full explainer in [[Force Feedback in Games]].
   from source and atomic distros.
 - [[Force Feedback in Games]]: force feedback vs TrueForce explained, out of
   the box, in Proton, the TrueForce setup, and DirectInput games.
-- [[Configuring the Wheel]]: a tour of logi-dd-gui and the logi-dd terminal
+- [[Configuring the Wheel]]: a tour of logi-wheel-gui and the logi-wheel terminal
   app.
 - [[Simulated TrueForce]]: engine haptics and rev lights for games without
   native TrueForce.

@@ -18,13 +18,13 @@ and force feedback, and hidraw for the TrueForce stream).
                    |                            |
               /dev/input/event*         /sys/.../wheel_* (sysfs)
                    |                            |
-        +----------+----------------+-----------+-----------------+
-        |          |                |                       |
-     logi-ffb   logi-tf-sim      logi-dd (TUI)         logi-dd-gui
-     (uhid FF   (telemetry ->    +---------------------------+
-      proxy)     TF + rev LEDs)  |     logi-dd-core          |
-                     |           | (shared settings library) |
-               libtrueforce      +---------------------------+
+        +----------+--------------+-----------------------------+
+        |          |              |                             |
+     logi-ffb   logi-tf-sim   logi-wheel (TUI)              logi-wheel-gui
+     (uhid FF   (telemetry ->    +------------------------------------+
+      proxy)     TF + rev LEDs)  |          logi-wheel-core           |
+                     |           |     (shared settings library)      |
+               libtrueforce      +------------------------------------+
                (C, hidraw)
 ```
 
@@ -66,26 +66,26 @@ What it does:
   (the SDK's session-init 90° push) and auto-restores, gated by several
   safety checks.
 
-## The userspace workspace: userspace/logi-dd
+## The userspace workspace: userspace/logi-wheel
 
-A Rust workspace (`userspace/logi-dd/`) of five crates:
+A Rust workspace (`userspace/logi-wheel/`) of five crates:
 
 | Crate | Builds | Role |
 |---|---|---|
-| `logi-dd-core` | library | the setting registry, typed values, validation, the sysfs read/write layer, plus `steam` (Steam/Proton game discovery), `evtest` (live input monitoring), `lightsync` (composed per-slot LED model), `shaping` (simple/advanced attribute split), and `tfsim` (daemon control) modules. Reusable without either frontend |
-| `logi-dd-tui` | `logi-dd` | the terminal UI (ratatui + crossterm) |
-| `logi-dd-gui` | `logi-dd-gui` | the desktop UI (Slint) |
+| `logi-wheel-core` | library | the setting registry, typed values, validation, the sysfs read/write layer, plus `steam` (Steam/Proton game discovery), `evtest` (live input monitoring), `lightsync` (composed per-slot LED model), `shaping` (simple/advanced attribute split), and `tfsim` (daemon control) modules. Reusable without either frontend |
+| `logi-wheel-tui` | `logi-wheel` | the terminal UI (ratatui + crossterm) |
+| `logi-wheel-gui` | `logi-wheel-gui` | the desktop UI (Slint) |
 | `ffb-proxy` | `logi-ffb` | the DirectInput force-feedback proxy; see [[logi-ffb]] |
 | `tf-sim` | `logi-tf-sim` | the simulated-TrueForce daemon; see [[Simulated TrueForce Internals]] |
 
-Both frontends are thin: the registry in `logi-dd-core` describes each
+Both frontends are thin: the registry in `logi-wheel-core` describes each
 setting (type, range, mode requirements, category, help text), and the UIs
 render that description. Adding a setting is mostly a core change.
 
 The workspace crates share one version (`workspace.package` in `Cargo.toml`)
 that follows the repository's release tag.
 
-Development without a wheel: set `LOGI_DD_SYSFS_DIR=/path/to/dir` to point
+Development without a wheel: set `LOGI_WHEEL_SYSFS_DIR=/path/to/dir` to point
 the apps at a directory of plain `wheel_*` files; both frontends then run
 fully headless against it. (`logi-tf-sim`'s rev-LED feeder honors the same
 override.)
@@ -102,7 +102,7 @@ API surface. `logi-tf-sim` links it statically. See [[libtrueforce]].
 | Surface | Who provides it | Who consumes it |
 |---|---|---|
 | `/dev/input/event*` (input + FF) | kernel driver | games, logi-ffb, the Test views |
-| `/sys/.../wheel_*` (settings) | kernel driver | logi-dd, logi-dd-gui, Oversteer, scripts, logi-tf-sim (rev LEDs) |
+| `/sys/.../wheel_*` (settings) | kernel driver | logi-wheel, logi-wheel-gui, Oversteer, scripts, logi-tf-sim (rev LEDs) |
 | hidraw interface 2 (TrueForce) | kernel driver (passthrough) | the SDK DLLs under Proton, libtrueforce |
 | `/dev/uhid` | kernel | logi-ffb (creates the virtual wheel) |
 | UDP telemetry | games | logi-tf-sim |

@@ -2,7 +2,7 @@
 
 `logi-ffb` is a userspace DirectInput force-feedback proxy for the
 direct-drive wheels, built from the `ffb-proxy` crate in the
-`userspace/logi-dd` workspace. It presents a **virtual force-feedback wheel**
+`userspace/logi-wheel` workspace. It presents a **virtual force-feedback wheel**
 that mirrors the real one and forwards effects onto the real wheel's kernel
 evdev FF interface. User-facing instructions are in
 [[Force Feedback in Games]]; this page is the design.
@@ -82,7 +82,7 @@ logi-ffb --daemon    # up until SIGINT/SIGTERM
 ## Building
 
 ```bash
-cd userspace/logi-dd
+cd userspace/logi-wheel
 cargo build --release -p ffb-proxy
 # binary: target/release/logi-ffb
 ```

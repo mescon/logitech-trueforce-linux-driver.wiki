@@ -90,7 +90,7 @@ For the two symmetric directions (Inside-Out, Outside-In) G HUB collapses
 the 10 LEDs into 5 mirrored pairs (LED1-LED10, LED2-LED9, ...), sending a
 palindrome. This is application behavior, not protocol enforcement; the wire
 still carries all 10 colors, but a UI mirroring these directions (as G HUB
-and logi-dd do) must send a palindrome for the animation to look right.
+and logi-wheel do) must send a palindrome for the animation to look right.
 
 ## Slot names (0x807B fn3/fn4)
 

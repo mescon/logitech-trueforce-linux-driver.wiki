@@ -17,18 +17,18 @@ sudo ./tools/setup.sh        # DKMS build, udev rule, module load, health check
 
 For driver development, the module also builds directly from `mainline/`
 with the usual kernel build (`make` against your running kernel's headers).
-The module is `hid-logitech-dd`, scoped to the three direct-drive PIDs so it
-coexists with the in-tree `hid-logitech-hidpp`. A debug build
+The module is `hid-logitech-dd`, scoped to the three direct-drive PIDs plus
+the G923's, so it coexists with the in-tree `hid-logitech-hidpp`. A debug build
 (`make DEBUG=1`, `CONFIG_HID_LOGITECH_HIDPP_DEBUG`) adds the
 `wheel_hidpp_debug` raw HID++ shell described in the [[Sysfs API Reference]],
 invaluable for protocol bring-up.
 
-### The Rust workspace (logi-dd, logi-dd-gui, logi-ffb, logi-tf-sim)
+### The Rust workspace (logi-wheel, logi-wheel-gui, logi-ffb, logi-tf-sim)
 
 ```bash
-cd userspace/logi-dd
+cd userspace/logi-wheel
 cargo build --release
-# binaries: target/release/{logi-dd,logi-dd-gui,logi-ffb,logi-tf-sim}
+# binaries: target/release/{logi-wheel,logi-wheel-gui,logi-ffb,logi-tf-sim}
 ```
 
 Toolchain floor: **Rust 1.88** (edition 2021); the Slint GUI needs **1.92**.
@@ -53,12 +53,14 @@ See [[libtrueforce]] for the API and the LGPL boundary.
 
 ## Running tests
 
-- **Rust workspace**: `cargo test` in `userspace/logi-dd` (registry and
-  validation logic in `logi-dd-core`, parser and synth fixtures in
+- **Rust workspace**: `cargo test` in `userspace/logi-wheel` (registry and
+  validation logic in `logi-wheel-core`, parser and synth fixtures in
   `tf-sim`, proxy logic in `ffb-proxy`).
-- **Developing without a wheel**: set `LOGI_DD_SYSFS_DIR=/path/to/dir` with
+- **Developing without a wheel**: set `LOGI_WHEEL_SYSFS_DIR=/path/to/dir` with
   a directory of plain `wheel_*` files; both frontends run fully headless
-  against it.
+  against it. The pre-rename `LOGI_DD_SYSFS_DIR` and `LOGI_DD_TEST_OVERLAYS`
+  still work as deprecated aliases, with the new names winning if both are
+  set.
 - **FFB sign matrix**: `tests/ff_matrix_test.c` cross-checks each
   `wheel_ffb_constant_sign` toggle value against native evdev expectations
   on live hardware.
@@ -128,7 +130,9 @@ full archaeology.
 
 ## Releases and packaging
 
-The three packages (`logitech-trueforce-dkms`, `logi-dd`, `logi-dd-gui`)
+The three packages (`logitech-trueforce-dkms`, `logi-wheel`, `logi-wheel-gui`)
 ship on AUR, as Debian `.deb`s on Releases, on COPR (Fedora akmod) and on
 OBS (openSUSE); see [[Installation]]. The packaging sources live under
-`packaging/` in the repo.
+`packaging/` in the repo. The app packages carry `Provides`/`Replaces`/
+`Conflicts` (`Obsoletes` on RPM) on their pre-0.20.0 names `logi-dd` and
+`logi-dd-gui`, and install those as symlinks, so upgrades move over cleanly.
