@@ -75,8 +75,8 @@ A Rust workspace (`userspace/logi-wheel/`) of five crates:
 | `logi-wheel-core` | library | the setting registry, typed values, validation, the sysfs read/write layer, plus `steam` (Steam/Proton game discovery), `evtest` (live input monitoring), `lightsync` (composed per-slot LED model), `shaping` (simple/advanced attribute split), and `tfsim` (daemon control) modules. Reusable without either frontend |
 | `logi-wheel-tui` | `logi-wheel` | the terminal UI (ratatui + crossterm) |
 | `logi-wheel-gui` | `logi-wheel-gui` | the desktop UI (Slint) |
-| `ffb-proxy` | `logi-ffb` | the DirectInput force-feedback proxy; see [[logi-ffb]] |
-| `tf-sim` | `logi-tf-sim` | the simulated-TrueForce daemon; see [[Simulated TrueForce Internals]] |
+| `logi-ffb` | `logi-ffb` | the DirectInput force-feedback proxy; see [[logi-ffb]] |
+| `logi-tf-sim` | `logi-tf-sim` | the simulated-TrueForce daemon; see [[Simulated TrueForce Internals]] |
 
 Both frontends are thin: the registry in `logi-wheel-core` describes each
 setting (type, range, mode requirements, category, help text), and the UIs

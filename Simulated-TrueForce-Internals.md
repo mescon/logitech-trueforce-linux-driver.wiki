@@ -1,7 +1,7 @@
 # Simulated TrueForce Internals
 
 How `logi-tf-sim` works inside. The user-facing guide is
-[[Simulated TrueForce]]; the crate is `userspace/logi-wheel/crates/tf-sim`
+[[Simulated TrueForce]]; the crate is `userspace/logi-wheel/crates/logi-tf-sim`
 (binary `logi-tf-sim`).
 
 ## Layering
@@ -114,6 +114,6 @@ is consent-gated in the UIs because it moves a strong direct-drive wheel.
 ## Testing without hardware
 
 The parsers and synth are pure and covered by fixture tests
-(`crates/tf-sim/tests`); the LED feeder takes an injected clock and an
+(`crates/logi-tf-sim/tests`); the LED feeder takes an injected clock and an
 explicit attribute path so tests drive it against a temp file. Run the lot
 with `cargo test -p tf-sim` in `userspace/logi-wheel`.

@@ -55,7 +55,7 @@ See [[libtrueforce]] for the API and the LGPL boundary.
 
 - **Rust workspace**: `cargo test` in `userspace/logi-wheel` (registry and
   validation logic in `logi-wheel-core`, parser and synth fixtures in
-  `tf-sim`, proxy logic in `ffb-proxy`).
+  `logi-tf-sim`, proxy logic in `logi-ffb`).
 - **Developing without a wheel**: set `LOGI_WHEEL_SYSFS_DIR=/path/to/dir` with
   a directory of plain `wheel_*` files; both frontends run fully headless
   against it. The pre-rename `LOGI_DD_SYSFS_DIR` and `LOGI_DD_TEST_OVERLAYS`

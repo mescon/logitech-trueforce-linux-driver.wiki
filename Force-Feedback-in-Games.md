@@ -84,7 +84,7 @@ not sudo):
 # from a git checkout:
 ./tools/install-tf-shim.sh --all-steam
 # installed from a package (command is on your PATH):
-logitech-trueforce-install-shim --all-steam
+logi-shim --all-steam
 ```
 
 Games installed later: re-run that command (safe to repeat), or use

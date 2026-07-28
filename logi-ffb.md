@@ -1,7 +1,7 @@
 # logi-ffb: the DirectInput FFB proxy
 
 `logi-ffb` is a userspace DirectInput force-feedback proxy for the
-direct-drive wheels, built from the `ffb-proxy` crate in the
+direct-drive wheels, built from the `logi-ffb` crate in the
 `userspace/logi-wheel` workspace. It presents a **virtual force-feedback wheel**
 that mirrors the real one and forwards effects onto the real wheel's kernel
 evdev FF interface. User-facing instructions are in
@@ -83,7 +83,7 @@ logi-ffb --daemon    # up until SIGINT/SIGTERM
 
 ```bash
 cd userspace/logi-wheel
-cargo build --release -p ffb-proxy
+cargo build --release -p logi-ffb
 # binary: target/release/logi-ffb
 ```
 
