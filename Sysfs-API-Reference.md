@@ -213,10 +213,18 @@ faster. Write `wheel_led_effect` to restore the normal idle pattern.
 
 ## Pedals and handbrake
 
-The pedal unit is a separate MCU (HID++ sub-device `0x02`) applying a
-64-point `0x80A4` response curve to each axis it reports (hardware-verified
-with a two-plateau curve). Each pedal `<p>` in {`throttle`, `brake`,
-`clutch`} has three attributes. **They all write the single curve the axis
+Pedal shaping is a 64-point `0x80A4` response curve applied on the **wheel
+base**, at axes 1/2/3 for throttle/brake/clutch.
+
+Not on the pedal unit, despite it having its own `0x80A4` store. That store
+accepts an upload and reports it back as loaded, but never applies it - so
+before 0.21.0 every pedal curve, sensitivity and deadzone silently did
+nothing while reading back plausible values. Proven on an RS50 with a step
+curve, which an applied curve makes impossible to sweep through: on the
+pedal MCU the axis swept straight through it, on base axis 1 the axis
+snapped to the plateau exactly.
+
+Each pedal `<p>` in {`throttle`, `brake`, `clutch`} has three attributes. **They all write the single curve the axis
 holds, so the last write wins**; to combine a deadzone with a custom shape,
 author it as one `_curve` upload (what the logi-wheel editor does).
 
@@ -250,6 +258,36 @@ store behind G HUB's Sensitivity slider. `wheel_sensitivity` and this
 attribute write the same axis-0 curve, so the last one wins. Note the wheel
 sends no reports while held still, so an upload appears to do nothing until
 the wheel moves; `cat` reads the loaded point count back.
+
+### wheel_accessory_mode (RO)
+
+Which of its three jobs the RS Shifter & Handbrake is currently doing, read
+from its `0x1B30` feature: `shifter`, `digital-handbrake` or
+`analog-handbrake`. `EOPNOTSUPP` without the accessory.
+
+The apps use it to grey out settings belonging to a different mode. The
+settings themselves stay writable in any mode - their values survive a mode
+change, so setting one up before flipping the switch works fine.
+
+### wheel_shift_actuation / wheel_handbrake_actuation (RW)
+
+The RS Shifter & Handbrake's two trigger points, `1`-`100` (G HUB refuses
+`0`). `EOPNOTSUPP` without the accessory attached.
+
+- `wheel_shift_actuation` - how far the shifter must be pushed before a
+  shift registers. G HUB calls it "Shift Sensitivity"; it is a trigger
+  point rather than response shaping, hence the name.
+- `wheel_handbrake_actuation` - how far the handbrake must be pulled before
+  the digital handbrake button fires (digital-handbrake mode only).
+
+```bash
+echo 30 > wheel_shift_actuation
+echo 70 > wheel_handbrake_actuation
+```
+
+G HUB's own handbrake value overflows above about 69% and wraps to a point
+shorter than 50%. This driver writes the true value instead, so it stays
+monotonic across the full range - above ~69% the two will not match.
 
 ### wheel_handbrake_curve / wheel_handbrake_sensitivity (RW)
 

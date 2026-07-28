@@ -178,8 +178,16 @@ both wheels, each with its own feature catalog:
 
 - **0x01**: display / rim module (`0x8091` per-key LED matrix, `0x18A2`,
   `0x9315`).
-- **0x02**: pedal base (`0x80A4` axis curves, `0x80D0`, `0x8134` brake
-  force, `0x8135`, `0x9209`/`0x9215`).
+- **pedal unit** (`0x80A4` axis curves, `0x80D0`, `0x8134` brake force,
+  `0x8135`, `0x9209`/`0x9215`). Its `0x80A4` store accepts curves but never
+  applies them - pedal shaping goes to the BASE, axes 1/2/3. No sub-device
+  index is fixed: an index belongs to the physical port a device is plugged
+  into, so the same accessory reports at `0x04` on the accessory port and
+  `0x03` on the pedals' port. Classify by feature content, never by index.
+- **accessory** (RS Shifter & Handbrake): `0x80A4` (1 axis), `0x80B1`
+  BANDED_AXIS - the actuation-point store behind the shifter and digital
+  handbrake trigger points, `[group][band]` addressed, fn2 reads / fn3
+  writes a signed 32-bit position - and `0x1B30` DEVICE_MODE - fn2 returns the physical mode switch's position, `0` shifter / `2` digital handbrake / `1` analog handbrake (note: not left-to-right order).
 - **0x05**: motor / base unit: the `0x812x` calibration cluster including
   `0x812C` centre calibration.
 
