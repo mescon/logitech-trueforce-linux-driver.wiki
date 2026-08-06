@@ -149,6 +149,12 @@ the box, `logi-ffb` is not needed, and TrueForce comes from the simulated
 helper, not Logitech's files. The full story is on [[G923]]. In the table
 below, only the "Simulated TrueForce" column applies to a G923.
 
+Since 0.29.0 that includes **Assetto Corsa Competizione and EVO**, which used
+to be the gap: they have real TrueForce, but it travels through a Logitech
+SDK this wheel does not answer, so it never arrived. Their telemetry is now
+read from the game's shared memory by `logi-tf-relay` and synthesized into an
+engine note instead. Confirmed on hardware.
+
 ## Game compatibility
 
 **Assetto Corsa Competizione** and **Assetto Corsa EVO** are verified end to

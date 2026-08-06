@@ -44,9 +44,17 @@ Any game that broadcasts its live data in one of these formats:
 
 The helper listens on all of those at once, quietly, and detects the game
 from the packets themselves; every port can be changed. It also accepts a
-small relay protocol (port 20780) for shared-memory sims such as iRacing and
-rFactor 2, which need a Wine-side relay to feed it; that relay is still in
-progress.
+small relay protocol (port 20780) for the sims that publish telemetry into
+Windows shared memory instead of broadcasting it: iRacing, RaceRoom, Assetto
+Corsa, Competizione, EVO, rFactor 2 and Le Mans Ultimate. Those need
+`logi-tf-relay` running inside the game's Proton prefix to feed it. Since
+0.29.0 the relay is written and attached to each release as a download; see
+[[Simulated TrueForce Internals]] and `docs/SHARED_MEMORY_RELAY.md`.
+
+Euro Truck Simulator 2 and American Truck Simulator are a third case: they
+publish through a plugin interface, so a native Linux plugin
+(`liblogi_tf_scs.so`, also a release download) forwards their telemetry. No
+Wine involved.
 
 Playing something else that sends UDP telemetry? See [[Add a Game]] for how
 to capture it and help get it added.
