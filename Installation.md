@@ -112,12 +112,74 @@ carries the terminal app and every helper:
 | Debian, Ubuntu, Mint, Pop!_OS | download the `.deb`s from [Releases](https://github.com/mescon/logitech-trueforce-linux-driver/releases), then `sudo apt install ./logitech-trueforce-dkms_*.deb ./logi-wheel_*.deb` |
 | Fedora, Nobara | `sudo dnf copr enable mescon/logitech-trueforce && sudo dnf install akmod-logitech-trueforce logi-wheel` |
 | openSUSE | OBS repo `home:mescon`, then `sudo zypper install logi-wheel` |
+| NixOS | see [NixOS](#nixos) below: one option in your configuration installs everything |
 
 After installing, plug in the wheel and check `dmesg` for a line naming your
 wheel model (`RS50 (native):`, `RS50 (G PRO compatibility mode):`, `G PRO:`,
 or `Force feedback support for G923 (classic mode)` on a G923). The udev rule
 makes the wheel settings writable for your user automatically, so no group
 membership or extra step is needed.
+
+### NixOS
+
+NixOS is packaged as a flake, so there is nothing to build by hand and
+nothing to rebuild after a kernel upgrade: the module is built against
+whichever kernel your configuration selects and comes along with the system.
+
+Add the repository as an input:
+
+```nix
+# flake.nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    logitech-trueforce.url = "github:mescon/logitech-trueforce-linux-driver";
+    logitech-trueforce.inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  outputs = { self, nixpkgs, ... }@inputs: {
+    nixosConfigurations.my-machine = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux";
+      specialArgs = { inherit inputs; };
+      modules = [ ./configuration.nix ];
+    };
+  };
+}
+```
+
+Then import the module and turn it on:
+
+```nix
+# configuration.nix
+{ inputs, ... }:
+{
+  imports = [ inputs.logitech-trueforce.nixosModules.default ];
+
+  hardware.logitech-trueforce.enable = true;
+}
+```
+
+`nixos-rebuild switch`, plug the wheel in, and check `dmesg` as above.
+
+That single option installs the kernel module, the udev rules, the settings
+apps and every helper, including the ones games load themselves: the SDK
+proxy, the telemetry relay and the truck-sim plugin. As on every other
+distribution, the only thing you still have to supply yourself is Logitech's
+own SDK DLLs, which cannot be redistributed; see
+[[Force Feedback in Games]].
+
+Two NixOS-specific notes:
+
+- The helpers live under the package's own `share/logitech-trueforce`
+  directory rather than `/usr/share`, and the apps find them there. This
+  needs 0.29.0 or later; before that the lookup only knew about `/usr`.
+- `sudo ./tools/setup.sh` is the from-source route and is not the way in on
+  NixOS: it writes to `/etc` and `/usr`. Use the module. To place the relay
+  into a game's Proton prefix, use the settings app's per-game "Install
+  relay" button.
+
+NixOS support was contributed by [@zarilion](https://github.com/zarilion) in
+[#55](https://github.com/mescon/logitech-trueforce-linux-driver/pull/55).
 
 ### From source (any distro)
 
