@@ -8,7 +8,8 @@ TrueForce haptics (built in where a game supports it, and a simulated version
 built from a game's live data for titles without it), a live RPM rev-light
 display, LIGHTSYNC LED control, and G HUB-equivalent wheel settings to Linux,
 including in Proton/Wine games, all managed from a desktop app
-(**logi-wheel-gui**) or a terminal one (**logi-wheel**).
+(**logi-wheel-gui**) or a terminal one (**logi-wheel**). Several wheels
+plugged in at once are each managed separately.
 
 **Quick start:** `paru -S logi-wheel-gui` on Arch and friends, or see
 [[Installation]] for your distribution. Then plug in the wheel and race.

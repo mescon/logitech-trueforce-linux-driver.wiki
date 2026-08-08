@@ -82,6 +82,23 @@ Highlights:
   can save, apply and delete. A wheel with no onboard slots gets the desktop
   presets only.
 
+## More than one wheel
+
+Plug in two wheels and both apps manage both. The window puts a button for
+each next to the title; the terminal app switches with `w`. Everything
+follows the pick: the settings you see, the values you write, the live input
+monitor and the tests all belong to the wheel currently selected, and the
+name in the header says which one that is. Wheels of the same model are
+numbered so they can be told apart.
+
+Nothing is shared between them. Each wheel keeps its own settings on its own
+hardware, so switching does not copy anything across.
+
+Simulated TrueForce is the one thing that still needs telling. It drives one
+wheel, and left on `auto` it takes a G923 whenever it finds one, so on a rig
+with a G923 and a direct-drive wheel the direct-drive wheel never gets it.
+The Setup page has a wheel picker for that. See [[Simulated TrueForce]].
+
 ## The self-tests
 
 Info / Testing carries two guarded tests, in both apps: a **force-feedback**
@@ -138,6 +155,7 @@ authoritative reference.
 | Tab | Switch focus between the sidebar and the content pane |
 | Esc | Close the topmost editor / overlay, else back to the sidebar |
 | ? | The full key list for the current context |
+| w | Switch to the next wheel (only with more than one attached) |
 | q | Quit |
 
 **Settings views** (content focus): Up/Down select, Enter edits (or runs an

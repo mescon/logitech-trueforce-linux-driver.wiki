@@ -1,6 +1,13 @@
 # Troubleshooting
 
-First move for anything at all, from a git checkout:
+First move for anything at all: open `logi-wheel` or `logi-wheel-gui`. When
+either one cannot find a wheel it now says which check failed, what that
+means, and the one command that fixes it, with a button to run it. That
+covers the usual causes: nothing plugged in, a G923 still in console mode,
+the driver not loaded, another driver holding the wheel, missing permission
+rules.
+
+From a git checkout there is also:
 
 ```bash
 ./tools/setup.sh doctor
@@ -14,8 +21,8 @@ permissions, tools) and names the exact fix for anything that fails.
 | Symptom | Fix |
 |---|---|
 | `logi-dd` is gone / where is the app? | It is called `logi-wheel` (and `logi-wheel-gui`) since 0.20.0. Packages upgrade in place and the old names remain as symlinks, so nothing you already run should break; see [[Installation]] |
-| No `wheel_*` files, no FFB (wheel grabbed by `hid-generic`) | The module did not bind. Confirm it is loaded (`lsmod \| grep hid_logitech_dd`), replug the wheel, check `dmesg`. From a checkout: `sudo ./tools/rebind-wheel.sh` |
-| Settings writes return "permission denied" | The udev rule that grants your desktop user access is missing or not applied. Run `./tools/setup.sh doctor`, then replug the wheel; no group membership is needed |
+| No `wheel_*` files, no FFB (wheel grabbed by `hid-generic`) | The module did not bind. Confirm it is loaded (`lsmod \| grep hid_logitech_dd`), replug the wheel, check `dmesg`. `sudo logi-rebind-wheel` moves it across without a replug (0.31.0 and later; from an older checkout, `sudo ./tools/rebind-wheel.sh`) |
+| Settings writes return "permission denied" | The udev rule that grants your desktop user access is missing or not applied. `sudo udevadm control --reload-rules && sudo udevadm trigger`, then replug the wheel; no group membership is needed. The apps report this one themselves |
 | Force feedback pulls the wrong way | A native game and a Wine/Proton game can want opposite signs: toggle **Invert constant force** in logi-wheel (the `wheel_ffb_constant_sign` attribute) |
 | A game stops seeing the wheel after a driver reload | Restart Steam completely; its device list goes stale across reloads |
 | Rotation snaps to 90° (45° each way) when a sim starts | Not your setup, and not the wheel. Logitech's TrueForce SDK asks G HUB what rotation your wheel is set to; under Proton nothing answers, so it falls back to 90, the minimum of the wheel's legal 90-2700 range. **On the direct-drive wheels** the range really is written, and the driver puts it back by itself (`wheel_range_restore`, on by default). **On the G923** the wheel is never actually changed, so there is nothing to put back: the rim keeps its full travel (check a game's config screen and you will see it), and the game clamps its own steering. The fix there is the game's own steering-lock or rotation setting. See issue #27 for the full trail |

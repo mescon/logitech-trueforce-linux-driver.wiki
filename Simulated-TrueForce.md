@@ -87,6 +87,7 @@ Setup page edits it for you):
 | `cylinders` | cylinder count, used to derive the firing rate the note is built from | 4 |
 | `effects` | mix in the haptic layers beyond the engine note (kerbs, surface, rev limiter and the rest); off is engine-only | on |
 | `leds` | drive the rev-light display from telemetry RPM | on |
+| `wheel` | which attached wheel to drive: `auto`, `dd` (RS50 or G PRO) or `g923`. `rs50`, `gpro` and `923` are accepted too | auto |
 | `port.codemasters` (also serves F1 and EA Sports WRC), `port.pcars`, `port.beamng`, `port.relay` | the ports it listens on | 20777 / 5606 / 4444 / 20780 |
 | `game.<id>.enabled`, `game.<id>.intensity` | per-game override, applied on top of the master | on / 100 |
 | `g923.ffb_invert` | G923 only: sign of the mirrored force-feedback value in the stream (hardware-calibrated; leave alone unless forces and haptics visibly disagree) | 1 |
@@ -95,6 +96,16 @@ Setup page edits it for you):
 trim individual games. **Pitch** is the one to play with if the engine feel
 reads too frantic or too lazy: it scales the fundamental frequency without
 touching amplitude.
+
+**Wheel** only matters on a rig with more than one wheel plugged in. `auto`
+takes a G923 whenever it finds one, which is right for a single wheel and
+wrong for a rig with a G923 and a direct-drive wheel together: the
+direct-drive wheel is never reached, because the search stops at the G923.
+Setting `wheel` to `dd` or `g923` says which one you meant. Both apps offer
+it on the Setup page, so you should not need to edit the file.
+
+For a one-off run without changing your configuration, `LOGI_TF_SIM_WHEEL`
+takes the same values and wins over the file.
 
 ## Trying it without a game
 
