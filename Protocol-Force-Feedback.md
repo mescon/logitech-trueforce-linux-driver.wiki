@@ -51,7 +51,11 @@ uint16_t offset_binary = (int16_t)signed_value + 0x8000;
 ### Rates
 
 Games stream at 1000 Hz on Windows (median inter-packet gap ~1.0 ms in every
-gameplay capture); the kernel driver's own force stream runs at 500 Hz.
+gameplay capture); the kernel driver's own force stream runs at 1000 Hz
+from 0.30.0. It was nominally 500 Hz before, and really 333 Hz: it used a
+jiffies timer that re-armed itself for the next jiffy, and the timer wheel
+never fires early, so every period came back one millisecond long. It is an
+hrtimer now, measured at 1000.2 Hz with a median period of 1.000 ms.
 There is no idle keepalive: the endpoint is silent when no effect plays.
 (An earlier revision documented an `05 07` "refresh" packet; capture
 re-analysis proved that was a DualShock 4 lightbar report to a different
@@ -65,7 +69,7 @@ so the driver emulates the complete Linux FF effect set on top of it:
 - `FF_CONSTANT`, `FF_RAMP`, `FF_PERIODIC` (sine, square, triangle, saw up,
   saw down), and the four condition effects `FF_SPRING`, `FF_DAMPER`,
   `FF_FRICTION`, `FF_INERTIA`.
-- A **500 Hz timer** walks the active-effect slots, sums each effect's
+- A **1 kHz timer** (hrtimer since 0.30.0) walks the active-effect slots, sums each effect's
   instantaneous contribution, applies `FF_GAIN`, and sends one net force
   value. The timer keeps running whenever any effect is playing, even if the
   current net force is zero (a spring at exact centre must push the moment
@@ -128,4 +132,4 @@ struct hidpp_dd_ff_report {
 These wheels have no hardware autocenter setting (G HUB exposes none); the
 driver provides a real host-side centring spring instead, driven by the
 `autocenter` sysfs attribute or the standard evdev `FF_AUTOCENTER` control,
-summed in the same 500 Hz loop.
+summed in the same 1 kHz loop.

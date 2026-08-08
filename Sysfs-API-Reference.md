@@ -199,7 +199,11 @@ echo 1 > wheel_led_apply
 | `wheel_led_colors` | RW | 10 space-separated `RRGGBB` | LED1 is leftmost |
 | `wheel_led_brightness` | RW | 0-100 | global brightness; changes made on the wheel's OLED are tracked and `poll()`able |
 | `wheel_led_effect` | RW | 1-9 | 1-4 = built-in animations (inside-out, outside-in, R-to-L, L-to-R); 5-9 ARE the five custom slots. External effect changes are tracked |
-| `wheel_led_apply` | W | 1 | re-applies the current slot configuration |
+| `wheel_led_apply` | W | 1 | re-applies the current slot configuration, uploading the colours and activating the slot |
+
+> The four built-in animations (1-4) play a colour pattern stored in the wheel's own firmware. `wheel_led_colors` does not apply to them and nothing reports what they are showing, so their colours can be seen but not read back. Colours are yours only on the custom slots (5-9).
+>
+> If nothing lights at all, check the active onboard profile: a profile can keep the strip dark while every write here still succeeds.
 
 ### wheel_rev_level (RW: `0`-`10`)
 

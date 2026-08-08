@@ -106,7 +106,8 @@ Layout invariants observed across captures:
   packet.
 
 Packet cadence: libtrueforce streams 250 Hz (1 kHz effective sample rate);
-the kernel driver's unified texture stream runs 500 Hz; games send anywhere
+the kernel driver's unified texture stream runs 1000 Hz from 0.30.0 (333 Hz
+before, see Protocol: Force Feedback); games send anywhere
 from 250 to ~1000 packets/s (AC EVO at the top) and the wheel accepts the
 whole range. Under input starvation the sender repeats the previous window
 (Windows does the same) and the wheel gradually unwinds.

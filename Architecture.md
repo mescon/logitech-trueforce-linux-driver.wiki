@@ -52,7 +52,7 @@ What it does:
 - **Force feedback**: the wheel firmware only understands raw constant
   forces on its dedicated interface-2 endpoint, so the driver emulates the
   complete Linux FF effect set on top of it (constant, ramp, periodic with
-  all waveforms, and the four condition effects) in a 500 Hz effect loop
+  all waveforms, and the four condition effects) in a 1 kHz effect loop
   that reads the live wheel position. See [[Protocol Force Feedback]].
 - **Texture routing**: vibration-class effects (rumble, fast periodics) can
   stream on the wheel's TrueForce audio channel instead of modulating the

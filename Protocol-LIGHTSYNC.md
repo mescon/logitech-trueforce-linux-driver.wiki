@@ -28,6 +28,45 @@ Feature indices are discovered at runtime (typically 0x0B and 0x0C).
 fn6/fn7 only exist on 0x807A; sending them to 0x807B returns error 7
 (InvalidFunctionId).
 
+## Things that will waste your evening
+
+Four findings from the 0.30.0 LED work, each of which made the driver look
+broken while it was reporting success at every layer.
+
+**`0x807A fn6` byte 5 is the rev-display LEVEL, not a LED count and not a
+commit flag.** It is the same command `wheel_rev_level` sends. Writing a
+zero there switches every LED off. The driver used to send exactly that as a
+"pre-config" immediately before uploading colours, so a lit strip went dark
+and the colours never appeared. G HUB sends `0x0a` once, before touching
+colours, and never a zero.
+
+**An uploaded slot must be activated.** After the `0x807B fn2` colour upload,
+G HUB sends `0x807B fn3 <slot>`. Without it the colours are stored correctly
+and never displayed. This is why reading a slot back and re-applying it
+*did* light the strip: that repaints an already-active slot.
+
+**The colour upload is a VERY LONG 64-byte report** (`usb.data_len == 72` in
+a capture). A tshark filter matching only the 20-byte and 7-byte HID++
+reports hides it completely and makes the wire format look invented. Check a
+capture's size distribution before concluding anything from an absence.
+
+**The strip only displays on some onboard profiles.** A profile can keep it
+dark, and every LED write still returns success there. If nothing lights,
+check the active profile before suspecting the protocol.
+
+## What cannot be read back
+
+The four built-in sweeps (effects 1-4) render a colour pattern held in the
+wheel's firmware. It is in no slot, nothing on the host uploads it, and
+nothing reports it: `0x807B fn1` returns a slot's *stored* colours and
+`0x807A fn2` returns the current effect number (one byte). G HUB never asks
+for the live output either. So those colours can be seen but not copied,
+which is why the app previews their motion and not their colours.
+
+`0x807A fn2` is worth knowing about in its own right: it answers with the
+effect the wheel is actually showing, which is the only way to seed that
+state at probe rather than assuming it.
+
 ## Effect values (0x807A fn3)
 
 | Value | Effect |
