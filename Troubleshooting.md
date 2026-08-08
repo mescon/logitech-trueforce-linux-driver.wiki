@@ -50,7 +50,25 @@ the [[Sysfs API Reference]].)
 
 ## Reporting a bug
 
-Open an issue with:
+**Since 0.30.0 there is one command that collects everything:**
+
+```bash
+logi-wheel --report
+```
+
+In the apps it is the same report: `b` on the terminal app's Info page, and
+the Collect button on the window's Info page, which copies it to the
+clipboard and saves a copy. All three print the same thing: versions, which
+wheels are bound and to what, every wheel setting and its value, the
+simulated-TrueForce configuration, and which udev rules are installed.
+
+It deliberately leaves out the three things that identify you and help
+diagnose nothing: your wheel's serial number, your profile names and your
+lighting slot names. They are shown as withheld rather than printed. The
+`dmesg` command the report suggests filters the serial line out too, which
+matters because the driver logs it at probe.
+
+If you would rather assemble it yourself, an issue needs:
 
 - your kernel version and distribution,
 - the driver and app versions: all four binaries answer `--version`, and

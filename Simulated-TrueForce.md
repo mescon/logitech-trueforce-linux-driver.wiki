@@ -82,8 +82,10 @@ Setup page edits it for you):
 | Key | Meaning | Default |
 |---|---|---|
 | `enabled` | master switch | on |
-| `intensity` | master intensity, 0-100 | 60 |
-| `pitch` | felt rev rate, 10-200 percent. 100 puts the fundamental at the crank rate (rpm/60 Hz); lower feels like a slower, heavier engine | 50 |
+| `intensity` | master intensity, 0-100 | 30 |
+| `pitch` | felt rev rate, 10-200 percent. 100 puts the fundamental at the crank rate (rpm/60 Hz); lower feels like a slower, heavier engine | 35 |
+| `cylinders` | cylinder count, used to derive the firing rate the note is built from | 4 |
+| `effects` | mix in the haptic layers beyond the engine note (kerbs, surface, rev limiter and the rest); off is engine-only | on |
 | `leds` | drive the rev-light display from telemetry RPM | on |
 | `port.codemasters` (also serves F1 and EA Sports WRC), `port.pcars`, `port.beamng`, `port.relay` | the ports it listens on | 20777 / 5606 / 4444 / 20780 |
 | `game.<id>.enabled`, `game.<id>.intensity` | per-game override, applied on top of the master | on / 100 |
