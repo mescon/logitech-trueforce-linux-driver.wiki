@@ -21,7 +21,7 @@ the [[G923]] page.
 The settings app changed name: `logi-dd` is now **`logi-wheel`**, and
 `logi-dd-gui` is now **`logi-wheel-gui`**. The driver, `logi-ffb` and
 `logi-tf-sim` keep their names. ("dd" meant direct drive, and the app now
-configures the belt-driven G923 too.)
+configures the gear-driven G923 too.)
 
 Existing installs upgrade in place: the new packages replace the old ones
 through your package manager, and `logi-dd` / `logi-dd-gui` stay behind as

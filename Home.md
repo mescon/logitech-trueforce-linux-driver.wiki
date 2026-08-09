@@ -16,7 +16,7 @@ plugged in at once are each managed separately.
 
 ![logi-wheel-gui settings](images/logi-wheel.png)
 
-> Not a direct-drive wheel? The belt-driven **G920** is already served by the
+> Not a direct-drive wheel? The gear-driven **G920** is already served by the
 > in-tree `hid-logitech-hidpp` driver and does not need this one. The **G923**
 > (all editions) gets its own feature set from this driver instead: see [[G923]].
 
@@ -47,7 +47,7 @@ USB IDs covered: RS50 (`046d:c276` native, `046d:c272` compatibility mode),
 G PRO Racing Wheel (`046d:c272` Xbox/PC, `046d:c268` PS/PC), and the G923
 (`046d:c266`/`c267` PlayStation edition, `046d:c26d`/`c26e` Xbox edition).
 
-The belt-driven **G923** gets a separate feature set: full classic force
+The gear-driven **G923** gets a separate feature set: full classic force
 feedback (hardware-verified on the PlayStation edition), rev LEDs, simulated
 TrueForce, and a different in-game recipe (no launch options at all). It has
 its own page: [[G923]].
@@ -72,7 +72,7 @@ can simulate it. Full explainer in [[Force Feedback in Games]].
   app.
 - [[Simulated TrueForce]]: engine haptics and rev lights for games without
   native TrueForce.
-- [[G923]]: everything specific to the belt-driven G923 (both editions).
+- [[G923]]: everything specific to the gear-driven G923 (both editions).
 - [[Add a Game]]: capture a game's telemetry to help add simulated
   TrueForce support for it.
 - [[Troubleshooting]]: symptoms, fixes, and how to report a bug.

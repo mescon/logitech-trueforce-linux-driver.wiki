@@ -222,7 +222,7 @@ servo firmware on sub-device 0x05). Exposed as `wheel_serial` /
 | Report ID for FFB | 0x11/0x12 | 0x01 (custom) |
 | Sequence field | 2 bytes | 1 byte |
 | Max rotation | 900° | 2700° |
-| Motor | belt/gear | direct drive |
+| Motor | gear | direct drive |
 | USB interfaces | unified HID++ | 3 separate (joystick, HID++, FFB) |
 
 The direct-drive wheels expose **two independent force transports** and
