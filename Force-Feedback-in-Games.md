@@ -1,5 +1,40 @@
 # Force Feedback in Games
 
+## The one line that does it for you
+
+Put this in a racing game's Steam launch options and it works out the rest:
+
+```
+logi-launch %command%
+```
+
+It applies what that game needs on the wheel you have attached: the raw-HID
+setting only where that wheel wants it, the `logi-ffb` proxy for DirectInput
+games, the simulated-TrueForce daemon, and the telemetry relay inside the
+game's Proton prefix for the sims that need one. A game that needs none of
+that starts none of it.
+
+A game with its own TrueForce keeps it. On a direct-drive wheel, Assetto
+Corsa Competizione and Assetto Corsa EVO get the real thing through the shim
+and nothing is layered on top; on a G923, where it cannot arrive, those same
+titles get the simulated kind instead.
+
+It knows 28 titles by Steam appid. For anything else, a line in
+`~/.config/logi-wheel/games.conf` describes it:
+
+```
+# appid    settings
+1234567    ffb=proxy tfsim=0
+```
+
+with `hidraw=1|0`, `ffb=proxy`, `relay=<decoder>|none` and `tfsim=1|0`. Your
+line wins over the built-in answer, so it also overrides one that is wrong
+for your setup. See [[Simulated TrueForce]] and the repository's
+`docs/LAUNCH_OPTIONS.md`.
+
+The per-game detail below still applies if you would rather set things by
+hand, or need to work out what went wrong.
+
 With the driver installed ([[Installation]]), games see a standard Linux
 wheel. This page explains what works out of the box, and the two per-game
 setups: TrueForce for games with built-in support, and `logi-ffb` for games
