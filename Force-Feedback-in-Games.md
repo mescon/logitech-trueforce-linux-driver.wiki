@@ -19,8 +19,34 @@ Corsa Competizione and Assetto Corsa EVO get the real thing through the shim
 and nothing is layered on top; on a G923, where it cannot arrive, those same
 titles get the simulated kind instead.
 
-It knows 28 titles by Steam appid. For anything else, a line in
-`~/.config/logi-wheel/games.conf` describes it:
+It knows 28 titles by Steam appid. See every one, and what each resolves to
+on your wheel, with:
+
+```
+logi-wheel --launch-plan --list
+```
+
+**Two wheels of different kinds plugged in?** It stops guessing, because the
+game chooses which wheel it uses in its own settings and never tells us, and
+guessing wrong costs a G923 its force feedback. Name one:
+
+```
+logi-launch --wheel dd %command%      # RS50 or G PRO
+logi-launch --wheel g923 %command%    # G923
+```
+
+That also aims `logi-tf-sim` at the same wheel, so the game and the haptics
+cannot end up on different ones. One wheel, or several of the same kind,
+needs none of this.
+
+**A game it does not recognise**, or one added as a non-Steam shortcut
+(whose appid Steam makes up locally), can be named instead:
+
+```
+logi-launch --game dirt-4 %command%
+```
+
+Or described once in `~/.config/logi-wheel/games.conf`:
 
 ```
 # appid    settings
