@@ -21,11 +21,33 @@ Three steps, whichever of these wheels you own.
 **1. Install it.** `paru -S logi-wheel-gui` on Arch and friends; see
 [[Installation]] for every other distribution.
 
-**2. Plug the wheel in and open Logi Wheel.** It finds the wheel, shows every
-setting that wheel supports, and its Setup page finds your sims and installs
-the per-game helpers they need. Tour: [[Configuring the Wheel]].
+**2. Plug the wheel in and open Logi Wheel.** It finds the wheel and shows
+every setting that wheel supports. Tour: [[Configuring the Wheel]].
 
-**3. Put one launch option on each sim.** In Steam: Properties, General,
+**3. Set your games up from its Setup page.** It lists the sims it found
+across Steam, Lutris and Heroic, with per-game buttons:
+
+- **Install relay** puts the telemetry relay into that game's Proton folder.
+  It is what feeds simulated TrueForce and the rev lights in sims that keep
+  their telemetry in shared memory (the Assetto Corsa family, iRacing,
+  RaceRoom, rFactor 2, Le Mans Ultimate).
+- **Install TrueForce files** puts Logitech's own TrueForce files into that
+  game's Proton folder, for sims with TrueForce built in on a **direct-drive
+  wheel**. Needs the one-time copy below. A G923 skips this: that wheel does
+  not answer Logitech's SDK, and gets TrueForce from the simulated helper
+  instead.
+
+> **The one-time copy: Logitech's TrueForce files.** They cannot be
+> redistributed, so you supply them from a Windows G HUB installation. Copy
+> the whole `Logi` folder to `~/.local/share/logitech-trueforce/sdk`, keeping
+> its layout, so you end up with
+> `.../sdk/Logi/Trueforce/<version>/trueforce_sdk_x64.dll` and
+> `.../sdk/Logi/wheel_sdk/<version>/logi_steering_wheel_x64.dll`. Whatever
+> version numbers your G HUB shipped are the right ones. The Setup page's
+> **TrueForce files** section shows the folder it is reading and whether it
+> found them. Full detail: [[Force Feedback in Games]].
+
+**4. Put one launch option on each sim.** In Steam: Properties, General,
 Launch Options.
 
 ```
