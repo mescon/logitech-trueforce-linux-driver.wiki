@@ -2,23 +2,68 @@
 
 # Logitech TrueForce Linux Driver
 
-A Linux kernel driver and userspace tools for Logitech's direct-drive racing
-wheels: the **RS50** and the **G PRO Racing Wheel**. It brings force feedback,
-TrueForce haptics (built in where a game supports it, and a simulated version
-built from a game's live data for titles without it), a live RPM rev-light
-display, LIGHTSYNC LED control, and G HUB-equivalent wheel settings to Linux,
-including in Proton/Wine games, all managed from a desktop app
-(**logi-wheel-gui**) or a terminal one (**logi-wheel**). Several wheels
-plugged in at once are each managed separately.
-
-**Quick start:** `paru -S logi-wheel-gui` on Arch and friends, or see
-[[Installation]] for your distribution. Then plug in the wheel and race.
+A Linux kernel driver and userspace tools for four Logitech racing wheels: the
+direct-drive **RS50** and **G PRO Racing Wheel**, and both editions of the
+gear-driven **G923**. It brings force feedback, TrueForce haptics (built in
+where a game supports it, and a simulated version built from a game's live
+data for titles without it), a live RPM rev-light display, LIGHTSYNC LED
+control, and G HUB-equivalent wheel settings to Linux, including in
+Proton/Wine games, all managed from a desktop app (**logi-wheel-gui**) or a
+terminal one (**logi-wheel**). Several wheels plugged in at once are each
+managed separately.
 
 ![logi-wheel-gui settings](images/logi-wheel.png)
 
-> Not a direct-drive wheel? The gear-driven **G920** is already served by the
-> in-tree `hid-logitech-hidpp` driver and does not need this one. The **G923**
-> (all editions) gets its own feature set from this driver instead: see [[G923]].
+## Getting started
+
+Three steps, whichever of these wheels you own.
+
+**1. Install it.** `paru -S logi-wheel-gui` on Arch and friends; see
+[[Installation]] for every other distribution.
+
+**2. Plug the wheel in and open Logi Wheel.** It finds the wheel, shows every
+setting that wheel supports, and its Setup page finds your sims and installs
+the per-game helpers they need. Tour: [[Configuring the Wheel]].
+
+**3. Put one launch option on each sim.** In Steam: Properties, General,
+Launch Options.
+
+```
+logi-launch %command%
+```
+
+That line is the same for every game and every wheel, and for most people it
+is the only setup step. `logi-launch` works out what this game needs on the
+wheel you have plugged in, and does it: force feedback for older DirectInput
+sims, the game's own TrueForce where it supports it, simulated TrueForce and
+live rev lights everywhere else. The Setup page shows what it will do for each
+of your games, which differs by wheel. Details in
+[[Force Feedback in Games]].
+
+One thing it cannot do for you: **turn Steam Input off** for the game
+(Properties, Controller, "Disable Steam Input"). Left on, it hides the wheel
+behind a virtual gamepad and force feedback never arrives.
+
+### Which wheel do I have?
+
+```bash
+lsusb | grep -i 046d
+```
+
+| Product id | Wheel | Notes |
+|---|---|---|
+| `c276` | RS50 | The development hardware; everything is verified on it. |
+| `c272` | RS50 in compatibility mode, **or** a G PRO (Xbox/PC) | The two share this id. Logi Wheel names which one it found. |
+| `c268` | G PRO Racing Wheel (PS/PC) | Same code path as the RS50. |
+| `c266`, `c267` | G923 PlayStation edition | No other Linux driver gives this wheel force feedback at all. See [[G923]]. |
+| `c26d`, `c26e` | G923 Xbox edition | Needs `usb_modeswitch` installed. See [[G923]]. |
+
+A wheel that plugs in as `c267` or `c26d` is switched to its PC mode
+automatically, so a different id after plugging in is expected, not a fault.
+
+> If nothing above matches, this driver is not for your wheel. The **G920** is
+> already served by the in-tree `hid-logitech-hidpp` driver, and the older
+> G25/G27/G29 by `hid-logitech-hidpp` and `hid-lg4ff`.
 
 ## What works
 
@@ -43,14 +88,17 @@ expected to work · 🟡 needs a tester
 | Simulated TrueForce from a game's live data (`logi-tf-sim`) | ✅ (sweep-verified) | 🟢 |
 | Centre calibration, mode / profile switching, computer-side profiles | ✅ | 🟢 |
 
-USB IDs covered: RS50 (`046d:c276` native, `046d:c272` compatibility mode),
-G PRO Racing Wheel (`046d:c272` Xbox/PC, `046d:c268` PS/PC), and the G923
-(`046d:c266`/`c267` PlayStation edition, `046d:c26d`/`c26e` Xbox edition).
+The table above is the direct-drive pair. The gear-driven **G923** speaks an
+older Logitech protocol and so takes a different path internally, with its own
+feature set: full classic force feedback (hardware-verified on both editions),
+rev lights, and simulated TrueForce. It has its own page: [[G923]].
 
-The gear-driven **G923** gets a separate feature set: full classic force
-feedback (hardware-verified on the PlayStation edition), rev LEDs, simulated
-TrueForce, and a different in-game recipe (no launch options at all). It has
-its own page: [[G923]].
+Its in-game setup is not different any more. `logi-launch` resolves the recipe
+per wheel, so the same launch option is right on a G923 and on an RS50 even
+though what it does behind them is opposite. That matters more on this wheel
+than any other: `PROTON_ENABLE_HIDRAW=1`, which a direct-drive wheel needs for
+TrueForce, **removes** a G923's force feedback, and copying that setting from
+someone else's post is the most common way to break it.
 
 ## For users
 

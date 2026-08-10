@@ -274,7 +274,22 @@ Notes:
 
 ## Next steps
 
+**Do this one first.** Put this in each sim's Steam launch options (Properties,
+General, Launch Options):
+
+```
+logi-launch %command%
+```
+
+Whichever wheel you have, that is the whole per-game setup. It works out what
+the game needs on the wheel you have plugged in and applies it. Then turn
+**Steam Input off** for the game (Properties, Controller), which is the one
+thing it cannot do for you.
+
+Then:
+
 - Set your rotation range and strength: [[Configuring the Wheel]].
-- TrueForce in Proton sims: [[Force Feedback in Games]].
-- On a G923: the wheel-specific recipe (no launch options) is on [[G923]].
+- What that launch option actually does, and how to do it by hand:
+  [[Force Feedback in Games]].
+- On a G923, the wheel-specific details: [[G923]].
 - Anything off: [[Troubleshooting]].

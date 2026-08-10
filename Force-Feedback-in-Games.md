@@ -66,11 +66,11 @@ wheel. This page explains what works out of the box, and the two per-game
 setups: TrueForce for games with built-in support, and `logi-ffb` for games
 that use the older DirectInput force-feedback method.
 
-> **G923 owners**: this page's per-game recipes (`PROTON_ENABLE_HIDRAW=1`,
-> the TrueForce file install, `logi-ffb`) are for the **direct-drive RS50 and
-> G PRO only**. On a G923, `PROTON_ENABLE_HIDRAW` kills force feedback and
-> enables nothing; the recipe is no launch options at all, Steam Input off,
-> and TrueForce via the simulated helper. See [[G923]].
+> **G923 owners**: `PROTON_ENABLE_HIDRAW=1` and the TrueForce file install on
+> this page are for the **direct-drive RS50 and G PRO only**. On a G923 that
+> variable kills force feedback and enables nothing. `logi-launch` never sets
+> it on your wheel, which is the simplest way not to get this wrong. TrueForce
+> on a G923 comes from the simulated helper. See [[G923]].
 
 ## Force feedback vs TrueForce, in plain English
 
@@ -202,13 +202,20 @@ games, EA Sports WRC, BeamNG.drive), `logi-tf-sim` builds engine haptics from
 live RPM and throttle, and drives the rev LEDs to match. See
 [[Simulated TrueForce]].
 
-## On a G923: ignore the launch options above
+## On a G923, the same launch option, a different recipe
 
-The G923's per-game setup is just: leave Launch Options empty and turn off
-Steam Input. Force feedback (including in DirectInput games) works out of
-the box, `logi-ffb` is not needed, and TrueForce comes from the simulated
-helper, not Logitech's files. The full story is on [[G923]]. In the table
-below, only the "Simulated TrueForce" column applies to a G923.
+Use `logi-launch %command%` and turn off Steam Input, exactly as on the other
+wheels. What it resolves to differs: it never sets `PROTON_ENABLE_HIDRAW`, and
+TrueForce comes from the simulated helper rather than Logitech's files, which
+this wheel's SDK path cannot deliver.
+
+Two corrections to what this page used to say. **`logi-ffb` IS needed on a
+G923** for DirectInput sims (Le Mans Ultimate, rFactor 2, iRacing, RaceRoom):
+that proxy is about how the game asks for force feedback, not about which
+wheel is attached. And plain force feedback needing no launch options was only
+ever true for the sims that are not DirectInput. The full story is on
+[[G923]]. In the table below, only the "Simulated TrueForce" column applies to
+a G923.
 
 Since 0.29.0 that includes **Assetto Corsa Competizione and EVO**, which used
 to be the gap: they have real TrueForce, but it travels through a Logitech
