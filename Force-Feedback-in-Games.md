@@ -209,13 +209,12 @@ wheels. What it resolves to differs: it never sets `PROTON_ENABLE_HIDRAW`, and
 TrueForce comes from the simulated helper rather than Logitech's files, which
 this wheel's SDK path cannot deliver.
 
-Two corrections to what this page used to say. **`logi-ffb` IS needed on a
-G923** for DirectInput sims (Le Mans Ultimate, rFactor 2, iRacing, RaceRoom):
-that proxy is about how the game asks for force feedback, not about which
-wheel is attached. And plain force feedback needing no launch options was only
-ever true for the sims that are not DirectInput. The full story is on
-[[G923]]. In the table below, only the "Simulated TrueForce" column applies to
-a G923.
+**`logi-ffb` is needed on a G923** for DirectInput sims (Le Mans Ultimate,
+rFactor 2, iRacing, RaceRoom), just as on a direct-drive wheel: that proxy is
+about how the game asks for force feedback, not about which wheel is plugged
+in. Every other sim needs no launch options for plain force feedback. The
+full story is on [[G923]]. In the table below, only the "Simulated TrueForce"
+column applies to a G923.
 
 Since 0.29.0 that includes **Assetto Corsa Competizione and EVO**, which used
 to be the gap: they have real TrueForce, but it travels through a Logitech
