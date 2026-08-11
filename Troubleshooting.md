@@ -16,6 +16,34 @@ From a git checkout there is also:
 It health-checks every layer (module built, loaded, bound, udev rule,
 permissions, tools) and names the exact fix for anything that fails.
 
+## Force feedback stopped when TrueForce was set up
+
+**Fixed in 0.34.0.** If you are on an older version, this is what happened.
+
+Reaching Logitech's SDK needs the game to read the wheel over raw HID, which
+`PROTON_ENABLE_HIDRAW` enables. On that path a game that drives force the
+older Windows way had nowhere to send it, so force feedback went silent the
+moment TrueForce was set up. The driver now provides what that path was
+missing, and it is on by default.
+
+Two side effects of raw HID remain, because they are the game reading a
+control at rest by a different convention:
+
+- **Pedals inverted**, resting registering as fully pressed. Turn on the
+  game's own "invert axis" option for those pedals.
+- **A control stuck as held**, for example a constant "up" that makes menus
+  unusable. Rebinding it in the game usually clears it.
+
+If either spoils a game and you would rather keep force feedback than have
+the game's own TrueForce, turn the raw path off for that one game in
+`~/.config/logi-wheel/games.conf`, for example:
+
+```
+3058630  hidraw=0 tfsim=1 relay=ac-evo
+```
+
+You keep force feedback and get simulated TrueForce instead.
+
 ## Common symptoms
 
 | Symptom | Fix |
@@ -101,5 +129,6 @@ The fastest way to improve the driver is to race and report:
 - G923 PlayStation owners: force feedback and simulated TrueForce are
   hardware-verified, but feel reports from real races (and any game where
   something is off) are what tunes them. See [[G923]].
-- G923 Xbox owners: the Xbox edition (`c26d`/`c26e`) is implemented but
-  unverified; a single working / not-working report would settle it.
+- G923 Xbox owners: force feedback and TrueForce are confirmed on a real
+  unit. Rev lights are new and the one thing still unconfirmed in a game:
+  whether the strip follows engine RPM while driving. See [[G923]].
