@@ -2,9 +2,9 @@
 
 # Logitech TrueForce Linux Driver
 
-A Linux kernel driver and userspace tools for four Logitech racing wheels: the
-direct-drive **RS50** and **G PRO Racing Wheel**, and both editions of the
-gear-driven **G923**. It brings force feedback, TrueForce haptics (built in
+A Linux kernel driver and userspace tools for three Logitech racing wheels:
+the direct-drive **RS50** and **G PRO Racing Wheel**, and the gear-driven
+**G923** (both editions). It brings force feedback, TrueForce haptics (built in
 where a game supports it, and a simulated version built from a game's live
 data for titles without it), a live RPM rev-light display, LIGHTSYNC LED
 control, and G HUB-equivalent wheel settings to Linux, including in
@@ -16,7 +16,7 @@ managed separately.
 
 ## Getting started
 
-Three steps, whichever of these wheels you own.
+Four steps, whichever of these wheels you own.
 
 **1. Install it.** `paru -S logi-wheel-gui` on Arch and friends; see
 [[Installation]] for every other distribution.
