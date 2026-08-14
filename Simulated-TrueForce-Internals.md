@@ -29,7 +29,7 @@ skipped, never fatal):
 - **Codemasters / EA float array** (default port 20777): the classic format
   spoken by DiRT Rally 2.0, DiRT 4 and the older Codemasters titles.
 - **Modern EA F1** and **EA Sports WRC**: also on port 20777, told apart
-  from the classic format by their packet shape.
+  from the classic format by their packet layout.
 - **Project CARS 2** (default port 5606): also spoken by Automobilista 2.
 - **OutGauge** (default port 4444): BeamNG.drive.
 
@@ -74,8 +74,8 @@ backends picked at discovery time:
 
 - **DD wheels** (RS50, real G PRO): the driver's `wheel_rev_level` sysfs
   attribute (0-10 LEDs lit; on the RS50 the fill uses the active LIGHTSYNC
-  slot's colors and direction, on a real G PRO rim the onboard profile owns
-  the colors).
+  slot's colors, drawn center-out, on a real G PRO rim the onboard profile
+  owns the colors).
 - **G923**: no such attribute, so the feeder writes the five `::RPM1` to
   `::RPM5` LED classdevs directly (RPM1 the outermost pair, RPM5 the
   innermost), mapping the same 0-10 level onto the 5 mirrored pairs and

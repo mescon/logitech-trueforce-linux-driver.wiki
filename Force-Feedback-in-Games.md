@@ -9,15 +9,21 @@ logi-launch %command%
 ```
 
 It applies what that game needs on the wheel you have attached: the raw-HID
-setting only where that wheel wants it, the `logi-ffb` proxy for DirectInput
-games, the simulated-TrueForce daemon, and the telemetry relay inside the
-game's Proton prefix for the sims that need one. A game that needs none of
-that starts none of it.
+setting only where that wheel wants it, the SDK forwarder for games with
+built-in TrueForce, the `logi-ffb` proxy for DirectInput games, the
+simulated-TrueForce daemon, the telemetry bridge and texture merge behind
+AC EVO's engine buzz and rev lights, and the telemetry relay inside the
+game's Proton prefix for the sims that need one. It tears everything down
+when the game exits, and a game that needs none of that starts none of it.
 
 A game with its own TrueForce keeps it. On a direct-drive wheel, Assetto
-Corsa Competizione and Assetto Corsa EVO get the real thing through the shim
-and nothing is layered on top; on a G923, where it cannot arrive, those same
-titles get the simulated kind instead.
+Corsa Competizione gets the real thing through the shim and nothing is
+layered on top. Assetto Corsa EVO drives its force through the same SDK but
+produces no texture on any platform; the kernel driver builds its engine
+buzz from the game's own telemetry, the same way G HUB does on Windows, and
+the same telemetry runs the rev lights (see the notes below the table). On
+a G923, where the SDK path cannot arrive, those titles get the simulated
+kind instead.
 
 It knows 28 titles by Steam appid. See every one, and what each resolves to
 on your wheel, with:
@@ -155,7 +161,8 @@ Setup page in logi-wheel-gui / logi-wheel manages this per game too; see
 
 ### 2. Per-game Steam setup
 
-For each game, in Steam:
+`logi-launch %command%` does all of this (and stages the SDK forwarder) for
+you; the steps below are the by-hand fallback. For each game, in Steam:
 
 1. Right-click the game, Properties, **Launch Options**:
    ```
@@ -225,8 +232,10 @@ engine note instead. Confirmed on hardware.
 ## Game compatibility
 
 **Assetto Corsa Competizione** and **Assetto Corsa EVO** are verified end to
-end under Proton: steering, full force feedback, and TrueForce all at once
-(with `PROTON_ENABLE_HIDRAW=1` and Steam Input disabled). Other games with
+end under Proton: steering, full force feedback, TrueForce and (in EVO)
+telemetry rev lights all at once, with `logi-launch %command%` and Steam
+Input disabled. Native TrueForce works end to end since 0.35.0 (a registry
+fix plus a range-answering SDK forwarder). Other games with
 built-in TrueForce (Le Mans Ultimate and the rest) use the same files and are
 expected to work; a confirmation for any of them is welcome, good or bad.
 
@@ -244,8 +253,8 @@ data. Notes for the starred and blocked rows are below the table.
 
 | Game | Runs on Linux | Force feedback | Native TrueForce | Simulated TrueForce | What to do |
 |---|---|---|---|---|---|
-| ✅ Assetto Corsa Competizione | Proton | Automatic | Yes | Not needed | Install Logitech's TrueForce files; launch with `PROTON_ENABLE_HIDRAW=1 %command%`; turn off Steam Input |
-| ✅ Assetto Corsa EVO | Proton | Automatic | Yes | Not needed | Install Logitech's TrueForce files; launch with `PROTON_ENABLE_HIDRAW=1 %command%`; turn off Steam Input |
+| ✅ Assetto Corsa Competizione | Proton | Automatic | Yes | Not needed | Install Logitech's TrueForce files; launch with `logi-launch %command%`; turn off Steam Input |
+| ✅ Assetto Corsa EVO | Proton | Automatic | Yes* | Not needed | Install Logitech's TrueForce files; launch with `logi-launch %command%`; turn off Steam Input |
 | 🟢 Assetto Corsa (original) | Proton | Automatic | No | No | Just drive; force feedback works out of the box. Turn off Steam Input |
 | 🟢 Automobilista 2 | Proton | Automatic | No | Yes, now | Turn on the game's telemetry (Project CARS 2 format) to 127.0.0.1; run Simulated TrueForce. Turn off Steam Input |
 | 🟢 Project CARS 2 | Proton | Automatic | No | Yes, now | Turn on the game's telemetry (Project CARS 2 format); run Simulated TrueForce. Turn off Steam Input |
@@ -275,6 +284,15 @@ data. Notes for the starred and blocked rows are below the table.
 
 ### Notes
 
+- **AC EVO's engine texture (Yes\*).** AC EVO never produces TrueForce
+  texture itself on any platform (it never calls the SDK's texture entry
+  points); on Windows, G HUB's stack synthesises the engine buzz from the
+  game's telemetry and merges it into the stream carrying the game's force.
+  Since 0.35.0 the kernel driver performs that same merge (`wheel_tf_merge`),
+  validated by feel on an RS50, and the same telemetry (live RPM, first
+  shift light and redline, per car) drives the rev-light strip. `logi-launch`
+  starts the bridge that feeds both; a leftover `LOGI_ESCAPE_RELAY=0` in
+  the launch options starves them.
 - **Maybe\* / Claimed\* TrueForce.** BeamNG.drive very likely has built-in
   TrueForce (this driver's TrueForce support was first worked out from BeamNG
   traffic), but it has not been confirmed under Proton yet. DiRT Rally 2.0 and

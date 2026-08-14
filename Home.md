@@ -57,8 +57,10 @@ logi-launch %command%
 That line is the same for every game and every wheel, and for most people it
 is the only setup step. `logi-launch` works out what this game needs on the
 wheel you have plugged in, and does it: force feedback for older DirectInput
-sims, the game's own TrueForce where it supports it, simulated TrueForce and
-live rev lights everywhere else. The Setup page shows what it will do for each
+sims, the game's own TrueForce where it supports it, engine texture and live
+rev lights from the game's own telemetry in AC EVO, simulated TrueForce and
+rev lights everywhere else, and it tears everything down when the game
+exits. The Setup page shows what it will do for each
 of your games, which differs by wheel. Details in
 [[Force Feedback in Games]].
 
@@ -102,11 +104,12 @@ expected to work · 🟡 needs a tester
 | Force feedback (works like a normal Linux wheel, full effect suite) | ✅ | 🟢 |
 | Force feedback in DirectInput games (the older force-feedback method, via `logi-ffb`) | 🟡 | 🟡 |
 | TrueForce haptics (Proton, using Logitech's TrueForce files) | ✅ | 🟢 |
+| AC EVO engine texture + rev lights from the game's own telemetry (kernel merge + bridge, 0.35.0) | ✅ | 🟢 |
 | Rotation range (90 to 2700°), strength, damping, filters | ✅ | 🟢 |
 | Pedal response curves, sensitivity, deadzones, combined pedals | ✅ | 🟢 |
 | RS Shifter & Handbrake (shift, digital + analog handbrake) | ✅ | 🟢 |
 | LIGHTSYNC RGB LEDs (slots, colors, direction; edits apply live) | ✅ (faceplate strip) | 🟡 (rev lights) |
-| RPM rev-light display (level fill, direction-aware) | ✅ | 🟡 |
+| RPM rev-light display (level fill, center-out) | ✅ | 🟡 |
 | Simulated TrueForce from a game's live data (`logi-tf-sim`) | ✅ (sweep-verified) | 🟢 |
 | Centre calibration, mode / profile switching, computer-side profiles | ✅ | 🟢 |
 

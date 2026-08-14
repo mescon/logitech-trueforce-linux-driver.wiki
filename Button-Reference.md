@@ -96,7 +96,7 @@ with no extra setup. By its mode switch:
 | Digital handbrake | pull past point | `BTN_THUMB2` (face button) |
 | Analog handbrake | pull | `ABS_Z` axis |
 
-The analog handbrake can be shaped with a response curve; see
+The analog handbrake can take a response curve; see
 [[Configuring the Wheel]].
 
 ## Checking a button live

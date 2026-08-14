@@ -8,12 +8,13 @@ controls are in the [[Sysfs API Reference]] and [[Configuring the Wheel]].
 > **Rim differences**: this page describes RS50 rim hardware (in both native
 > and compat enumeration; the rim does not change with the PID). The **real
 > G PRO rim** uses the same 0x807A feature page for a level-based rev-light
-> protocol with no per-LED RGB: after a one-time arm burst, the host repeats
-> a SHORT fn2 + LONG fn6 pair whose byte 9 carries a 0-10 "LEDs lit" level;
-> colors and direction belong to the wheel's onboard profile. The RS50 also
+> protocol with no per-LED RGB: the host repeats a bare SHORT fn2 + LONG fn6
+> pair whose byte 9 carries a 0-10 "LEDs lit" level (no arming exists; see
+> the rev-fill section below); colors belong to the wheel's onboard profile. The RS50 also
 > accepts the level command (hardware-verified): the fill renders the
-> selected custom slot's stored colors and direction, which is what makes a
-> live RPM display work on the RS50 too (`wheel_rev_level`). Caution: bursting
+> selected custom slot's stored colors, drawn center-out by default (5
+> mirrored steps), which is what makes a live RPM display work on the RS50
+> too (`wheel_rev_level`). Caution: bursting
 > level writes starves the wheel's shared HID++ command processor; pace them
 > at G HUB's ~160 ms cadence (the driver does this coalescing itself).
 
@@ -21,7 +22,7 @@ controls are in the [[Sysfs API Reference]] and [[Configuring the Wheel]].
 
 | Feature | Page | Purpose | Functions used |
 |---------|------|---------|----------------|
-| 0x807A | LIGHTSYNC | effect/slot select and commit | fn3 (set effect), fn6 (pre-config/commit), fn7 (enable/refresh) |
+| 0x807A | LIGHTSYNC | effect/slot select and commit | fn2 (get state / rev pair), fn3 (set effect), fn6 (pre-config/commit/rev level), fn7 (enable/refresh) |
 | 0x807B | RGBZoneConfig | per-slot RGB data and names | fn2 (set colors), fn1 (get config), fn3 (get name), fn4 (set name) |
 
 Feature indices are discovered at runtime (typically 0x0B and 0x0C).
@@ -33,8 +34,9 @@ fn6/fn7 only exist on 0x807A; sending them to 0x807B returns error 7
 Four findings from the 0.30.0 LED work, each of which made the driver look
 broken while it was reporting success at every layer.
 
-**`0x807A fn6` byte 5 is the rev-display LEVEL, not a LED count and not a
-commit flag.** It is the same command `wheel_rev_level` sends. Writing a
+**A `0x807A fn6` payload carries the rev-display LEVEL (byte 9 in the bare
+pair form), not a LED count and not a commit flag.** It is the same command
+`wheel_rev_level` sends. Writing a
 zero there switches every LED off. The driver used to send exactly that as a
 "pre-config" immediately before uploading colours, so a lit strip went dark
 and the colours never appeared. G HUB sends `0x0a` once, before touching
@@ -159,6 +161,11 @@ early bring-up mystery where the first LED update worked and later ones
 silently did not: the firmware reclaims ownership, and G HUB re-runs the
 arbitration per change.
 
+Do not run this sequence during a native TrueForce session: LED traffic in
+this form killed the session when sent at init and killed wheel input when
+sent mid-session in hardware testing. The bare rev-level pair (below) is
+the only LED traffic validated alongside a live session.
+
 ## Events
 
 The wheel broadcasts effect changes (from G HUB-style tools or the wheel
@@ -175,15 +182,28 @@ response-curve upload, not this feature.
 
 ## Rev-level fill (0x807A fn2 + fn6)
 
-The level-based rev-light command (see the rim note at the top): a one-time
-arm burst, then SHORT fn2 + LONG fn6 pairs with byte 9 = 0-10. Two
-hardware-verified behaviors on the RS50:
+The level-based rev-light command (see the rim note at the top). At attach
+time the host reads fn0 / fn1 / fn2 / fn0 once (discovery, all GETs); after
+that, each level is a bare SHORT fn2 + LONG fn6 pair, the fn6 carrying
+params `00 01 00 0a 00 LEVEL` (level 0-10, landing at byte 9). fn3, fn4 and
+fn7 are never used on this path.
 
-- The fill renders the **selected** custom slot's stored colors and follows
-  its direction.
-- The arm burst's "fn3 param 0x02" is a plain SET_EFFECT, so arming
-  force-switches the strip to Outside-In; the driver re-asserts the pre-arm
-  effect immediately after the one-time burst.
+**No arming exists.** Earlier revisions of this page described a one-time
+arm burst before the level pairs; hardware testing disproved it. (The G923
+editions keep their own separate arming; see [[G923]].) The bare form is
+also what makes the display safe alongside a native TrueForce session: the
+old arm-style traffic killed the session when sent at init and killed wheel
+input when sent mid-session, while with the bare form, force feedback,
+TrueForce texture and telemetry rev lights are hardware-validated running
+together.
+
+Hardware-verified behaviors on the RS50:
+
+- The fill renders the **selected** custom slot's stored colors, drawn
+  center-out by default: the 10 LEDs light as 5 mirrored steps. The display
+  pattern is separate from the level protocol.
+- Mid-session pattern reconfiguration (the 0x807B color path) is untested
+  during a TrueForce session; do not assume it is safe there.
 
 A written level holds until the next write (the wheel eventually reverts an
 unrefreshed level); writing `wheel_led_effect` restores the idle pattern.

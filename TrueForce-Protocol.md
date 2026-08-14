@@ -84,8 +84,8 @@ coefficients, crossover frequencies) are not required for basic operation.
 ```
 byte[6-7]:   u16 LE      Most-recent sample ("cur", the motor torque target)
 byte[8-9]:   u16 LE      Duplicate of bytes 6-7
-byte[10]:    0x04        Number of new samples in this packet
-byte[11]:    0x0d        Constant (rarely varies)
+byte[10]:    0x04        Number of new samples in this packet (0 = none)
+byte[11]:    0x0d        Sample-present marker, paired with byte 10 (see below)
 byte[12-15]: window[0] L, window[0] R (u16 LE each, mono duplicated)
 ...
 byte[60-63]: window[12]
@@ -99,6 +99,11 @@ Layout invariants observed across captures:
   stereo is ceremonial.
 - Samples are u16 LE **offset binary** (centre `0x8000`, `0x0000` = full
   left, `0xFFFF` = full right).
+- Bytes 10 and 11 are a **demux pair**: samples ride byte 10 != 0 plus
+  byte 11 = `0x0d`, and a no-sample packet carries `0x00`/`0x00`. The
+  combination byte 10 = `0x04` with byte 11 = `0x00` never occurs on the
+  wire, and the wheel silently discards that packet's samples: the byte-11
+  marker is a render gate, not decoration.
 - The preamble ("cur") is the **motor torque target**: while a TrueForce
   session is active the wheel steers by cur and the window plays additively
   on top as audio; cur OVERRIDES the HID++ 0x8123 force path. AC EVO carries
@@ -117,19 +122,29 @@ whole range. Under input starvation the sender repeats the previous window
 Type-0x0e carries the wheel's operating range as an IEEE 754 LE float in
 degrees at bytes 6-9. This is `logiWheelSetOperatingRange*()` on the wire,
 and it is the root cause of the "wheel resets to 90° on game launch" bug:
-some games' SDK sessions append a `0x0e` with `90.0` at session init,
-flipping the physical range with zero HID++ traffic. The kernel driver's
-range poll detects this and auto-restores (`wheel_range_restore`; see the
-[[Sysfs API Reference]]).
+some games' SDK sessions push a `0x0e` with `90.0` once the stream is
+running, flipping the physical range with zero HID++ traffic. The kernel
+driver's range poll detects a live session's push and auto-restores,
+strike-capped (`wheel_range_restore`; see the [[Sysfs API Reference]]).
 
 Firmware behaviors discovered live:
 
-- **Session-scoped**: a bare 0x0e on an idle interface is ignored; the range
-  write only takes effect inside an initialised TF session.
+- **Stream-scoped**: a 0x0e only takes effect between stream START (`0x03`)
+  and STOP (`0x04`). Pushes outside that window are no-ops, including the
+  one baked into the init sequence above (packet 50 lands before the start
+  packet).
 - **Idle revert**: if a session goes quiet (~a minute) the firmware reverts
   the session's range change on its own and broadcasts the restored value
   over HID++. A running game keeps its session alive, which is why real
   launch-time resets persist.
+
+## Session latch
+
+A session killed before its teardown reaches the wheel (a game crash, a
+hard kill) leaves the firmware latched: the next SDK session opens
+successfully (SetForceMode is acknowledged) but never streams. Only a power
+cycle of the wheel base recovers it. The practical advice lives in
+[[Troubleshooting]].
 
 ## Device response (type 0x02, endpoint 0x83)
 
@@ -150,7 +165,8 @@ driver ignores them.
 ## Coexistence with classic FFB
 
 Classic force packets share this endpoint but are distinguished by the
-new-sample count (byte 10 = 0); see [[Protocol Force Feedback]]. Playing a
+byte 10 / byte 11 demux pair (`0x00`/`0x00` for a pure force packet,
+nonzero/`0x0d` when samples are present); see [[Protocol Force Feedback]]. Playing a
 sine on TrueForce while holding a constant-torque effect is verified to
 work: the firmware demultiplexes by packet content and the two coexist.
 
@@ -159,7 +175,7 @@ work: the firmware demultiplexes by packet content and the two coexist.
 - The type-0x02 motor field, status byte and checksum-like byte 17 are
   undecoded; correlating the motor field against commanded torque on a live
   wheel would pin it down.
-- Byte 11 (`0x0d`) is passed through verbatim; some captures show byte 10 =
-  `0x05` (5 new samples), which libtrueforce does not use.
+- Some captures show byte 10 = `0x05` (5 new samples), which libtrueforce
+  does not use.
 - Whether the 48 init floats are game-specific or universal is unconfirmed;
   the same data produces working TrueForce across BeamNG and ACC.

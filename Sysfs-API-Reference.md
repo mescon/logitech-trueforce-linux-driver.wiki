@@ -70,12 +70,14 @@ real value, and `poll()`ers are notified via `sysfs_notify()`.
 ### wheel_range_restore (RW: `0`/`1`, default `1`)
 
 Automatic recovery from the launch-time 90° reset: some games' SDK sessions
-push an operating range of 90° once at session start via a TrueForce
-interface-2 packet, invisible to HID++ (see [[TrueForce Protocol]]). With
-this enabled the driver restores the pre-reset range automatically
-(detection to restore in under 100 ms once the poll samples the change).
+push an operating range of 90° via a TrueForce interface-2 packet while
+their stream is live, invisible to HID++ (the push decode reads the IEEE
+float at bytes 6-9; pushes outside a running stream are firmware no-ops,
+see [[TrueForce Protocol]]). With this enabled the driver restores the
+user's range automatically when a live session pushes one (detection to
+restore in under 100 ms once the poll samples the change).
 
-Safety gates: fires only for an external silent change landing exactly on 90
+Safety gates: fires only for a silent external push landing exactly on 90
 (a game applying its real steering lock is respected); desktop mode only;
 the wheel must be stationary; restores only ever widen the range; at most 3
 restores per session; an explicit `wheel_range` write supersedes any pending
@@ -101,7 +103,7 @@ desktop mode.
 
 ### wheel_sensitivity (RW: `0`-`100`, writes desktop mode only)
 
-Shapes the steering response via feature `0x80A4`: a 64-point cubic Bezier
+Adjusts the steering response via feature `0x80A4`: a 64-point cubic Bezier
 (G HUB's Sensitivity slider). Below 50 softens the response near centre,
 above 50 sharpens it, `50` reverts to the wheel's built-in curve. Reads
 return the last value written (write-through cache; the wheel has no
@@ -150,7 +152,7 @@ Where vibration-class effects (`FF_RUMBLE` and periodics at 20 Hz or faster)
 are actuated:
 
 - `tf` (default): streamed on the wheel's TrueForce audio-haptic channel,
-  the same physical path the Windows SDK uses for texture. Steering-shaping
+  the same physical path the Windows SDK uses for texture. Steering-class
   effects stay on the force channel, so rumble no longer modulates the
   steering axis.
 - `kf`: legacy; everything summed into the single steering force. Kept as a
@@ -161,6 +163,30 @@ playback (dmesg: `TrueForce texture channel ready`); if init fails, texture
 falls back to the steering channel (degraded feel, never lost). Texture
 amplitude respects `FF_GAIN` and `wheel_strength` and is capped at half of
 full scale so a synthetic full-scale rumble cannot hijack steering torque.
+
+### wheel_tf_merge (RW: `0`/`1`)
+
+The kernel texture merge (new in 0.35.0): blends a telemetry-driven engine
+texture into a game's own live TrueForce stream, stamping the byte-11
+sample marker so the wheel renders it (see [[TrueForce Protocol]]). This is
+what gives Assetto Corsa EVO its engine buzz: the game drives force through
+Logitech's SDK but produces no texture itself on any platform, and on
+Windows G HUB's stack synthesises the buzz from the game's telemetry and
+merges it into the same stream. The driver performs that same merge,
+validated by feel on an RS50. Fed with live RPM via `wheel_texture_rpm`.
+
+### wheel_texture_rpm (RW)
+
+The live engine RPM feeding the merged texture. Normally written by
+`logi-rpm-bridge` (started by `logi-launch`) from the game's own telemetry;
+`0` means engine off, texture silent.
+
+### wheel_texture_cylinders (RW: `1`-`16`, default `4`)
+
+Cylinder count used to derive the firing rate the merged engine texture is
+built from. Treat it as a feel knob rather than a realism setting: a
+direct-drive motor's excursion falls as 1/f^2, so high counts put the
+fundamental above the feelable band. The default was 8 before 0.35.0.
 
 ### wheel_calibrate (W: `0`-`65535`)
 
@@ -209,7 +235,11 @@ echo 1 > wheel_led_apply
 
 Rev-light level: how many LEDs are lit. Available on the real G PRO rim AND
 the RS50's strip (on the RS50 the fill renders the selected custom slot's
-stored colors and direction). Writes return immediately; the driver
+stored colors, drawn center-out by default: 5 mirrored steps). The
+`logi-rpm-bridge` helper (started by `logi-launch`) writes it from the
+game's own telemetry: by default LED 1 when the engine is on and 10 at the
+limiter, or the car's dash shift-light band with `LOGI_REV_MODE=shift`; the
+strip darkens on telemetry loss. Writes return immediately; the driver
 coalesces them and flushes only the newest level at G HUB's ~160 ms cadence,
 so a fast telemetry feeder always shows the latest value. The wheel reverts
 an unrefreshed level after a while; feeders should refresh at ~1 Hz or
@@ -217,7 +247,7 @@ faster. Write `wheel_led_effect` to restore the normal idle pattern.
 
 ## Pedals and handbrake
 
-Pedal shaping is a 64-point `0x80A4` response curve applied on the **wheel
+Pedal response is a 64-point `0x80A4` curve applied on the **wheel
 base**, at axes 1/2/3 for throttle/brake/clutch.
 
 Not on the pedal unit, despite it having its own `0x80A4` store. That store
@@ -229,8 +259,8 @@ pedal MCU the axis swept straight through it, on base axis 1 the axis
 snapped to the plateau exactly.
 
 Each pedal `<p>` in {`throttle`, `brake`, `clutch`} has three attributes. **They all write the single curve the axis
-holds, so the last write wins**; to combine a deadzone with a custom shape,
-author it as one `_curve` upload (what the logi-wheel editor does).
+holds, so the last write wins**; to combine a deadzone with a custom curve,
+author both as one `_curve` upload (what the logi-wheel editor does).
 
 ### wheel_&lt;p&gt;_curve (RW)
 
@@ -280,7 +310,7 @@ The RS Shifter & Handbrake's two trigger points, `1`-`100` (G HUB refuses
 
 - `wheel_shift_actuation` - how far the shifter must be pushed before a
   shift registers. G HUB calls it "Shift Sensitivity"; it is a trigger
-  point rather than response shaping, hence the name.
+  point rather than a response curve, hence the name.
 - `wheel_handbrake_actuation` - how far the handbrake must be pulled before
   the digital handbrake button fires (digital-handbrake mode only).
 
@@ -295,7 +325,7 @@ monotonic across the full range - above ~69% the two will not match.
 
 ### wheel_handbrake_curve / wheel_handbrake_sensitivity (RW)
 
-Same shaping for the RS Shifter & Handbrake's analog axis (base axis 4,
+The same curve controls for the RS Shifter & Handbrake's analog axis (base axis 4,
 evdev `ABS_Z`). The handbrake input itself needs no configuration.
 
 ### wheel_combined_pedals (RW: `0`/`1`, desktop mode only)

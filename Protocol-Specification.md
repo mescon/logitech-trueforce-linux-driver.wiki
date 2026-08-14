@@ -180,7 +180,7 @@ both wheels, each with its own feature catalog:
   `0x9315`).
 - **pedal unit** (`0x80A4` axis curves, `0x80D0`, `0x8134` brake force,
   `0x8135`, `0x9209`/`0x9215`). Its `0x80A4` store accepts curves but never
-  applies them - pedal shaping goes to the BASE, axes 1/2/3. No sub-device
+  applies them - pedal curves go to the BASE, axes 1/2/3. No sub-device
   index is fixed: an index belongs to the physical port a device is plugged
   into, so the same accessory reports at `0x04` on the accessory port and
   `0x03` on the pedals' port. Classify by feature content, never by index.

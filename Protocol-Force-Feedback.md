@@ -8,12 +8,16 @@ is in [[TrueForce Protocol]].
 ## One packet family, two roles
 
 Endpoint `0x03 OUT` (interface 2) carries one 64-byte type-0x01 packet
-family. Byte 10, the "new samples this packet" count, demultiplexes it:
+family. Byte 10, the "new samples this packet" count, and byte 11, its
+`0x0d` marker, demultiplex it as a pair:
 
-- `0`: a pure **constant-force ("KF") update**, documented here.
-- `4`: a **unified force+audio ("TF") packet** whose bytes 12-63 carry a
-  rolling haptic sample window on top of the same force field; see
+- `0x00`/`0x00`: a pure **constant-force ("KF") update**, documented here.
+- nonzero/`0x0d`: a **unified force+audio ("TF") packet** whose bytes 12-63
+  carry a rolling haptic sample window on top of the same force field; see
   [[TrueForce Protocol]] for the full framing.
+
+The pair is strict: byte 10 = `0x04` with byte 11 = `0x00` never occurs on
+the wire, and the wheel silently discards such a packet's samples.
 
 ## Constant-force report (64 bytes, byte 10 = 0)
 
@@ -26,8 +30,9 @@ Offset  Size  Type    Description
 5       1     u8      Sequence counter (0x00-0xFF, wraps)
 6-7     2     u16 LE  Force value / motor torque target ("cur")
 8-9     2     u16 LE  Duplicate (must match bytes 6-7)
-10      1     u8      New-sample count (0 here; 4 = TF audio packet)
-11-63   53    -       Zero for a constant-force packet
+10      1     u8      New-sample count (0 here; nonzero = TF audio packet)
+11      1     u8      Sample marker (0x00 here; 0x0d in a TF audio packet)
+12-63   52    -       Zero for a constant-force packet
 ```
 
 Bytes 6-9 are the motor torque target ("cur" in TrueForce terms) and are
@@ -84,6 +89,11 @@ so the driver emulates the complete Linux FF effect set on top of it:
 - Vibration-class effects (rumble, periodics at 20 Hz or faster) can route
   to the TrueForce audio channel instead of the steering sum
   (`wheel_texture_route`), matching the Windows KF/TF split.
+- The driver can also merge a telemetry-driven engine texture into a game's
+  own live TrueForce stream (`wheel_tf_merge`), stamping the byte-11 sample
+  marker so the wheel renders it. This is the same merge G HUB's stack
+  performs on Windows for Assetto Corsa EVO, which drives force through the
+  SDK but produces no texture itself; see the [[Sysfs API Reference]].
 - FFB must be sent from process context (workqueue); the driver uses
   `hid_hw_output_report()` on interface 2.
 

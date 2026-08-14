@@ -50,6 +50,8 @@ Highlights:
 
 - **LIGHTSYNC editor** with per-slot colors (HSV picker), effect, brightness
   and animation direction. Changes apply to the wheel immediately.
+- **Texture group** (new in 0.35.0) among the settings: the kernel TrueForce
+  texture merge and its feel knobs, cylinder count included.
 - **Info / Testing**, the page the app opens on: the wheel's name, serial and
   firmware in one copyable block, a live input tester (rotating wheel
   diagram, button and pedal readouts, so you can answer "does this button
@@ -78,9 +80,10 @@ Highlights:
   ![logi-wheel-gui Setup](images/logi-wheel-setup.png)
 
 - **Profiles**: on a wheel with onboard slots, onboard mode shows its five
-  named slots (renameable); desktop mode manages computer-side presets you
-  can save, apply and delete. A wheel with no onboard slots gets the desktop
-  presets only.
+  named slots (renameable, and since 0.35.0 the slot picker has a Back
+  button); desktop mode manages computer-side presets you can save (a
+  dedicated Save button since 0.35.0), apply and delete. A wheel with no
+  onboard slots gets the desktop presets only.
 
 ## More than one wheel
 

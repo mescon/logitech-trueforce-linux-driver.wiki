@@ -58,7 +58,9 @@ You keep force feedback and get simulated TrueForce instead.
 | Rumble shakes the steering instead of buzzing the rim | Check `cat "$H/wheel_texture_route"` says `tf`; texture belongs on the haptic channel |
 | No FFB in a DirectInput game (Le Mans Ultimate etc.) | Launch it with `logi-ffb %command%`, which sets up the force-feedback path; without the proxy these games need `PROTON_ENABLE_HIDRAW=0`. See [[Force Feedback in Games]] |
 | Pedals read as fully pressed when released (in game) | A side effect of `PROTON_ENABLE_HIDRAW=1`: the game is reading the wheel's raw HID reports, which use the opposite convention to the Linux input layer. Turn on the game's own "invert axis" for those pedals, or unset the variable if you do not need TrueForce. Nothing is wrong with the wheel. |
-| TrueForce does not turn on in a game that supports it | Check Logitech's TrueForce files are installed for that game (Setup page), `PROTON_ENABLE_HIDRAW=1` is set, and Steam Input is disabled for the game |
+| TrueForce does not turn on in a game that supports it | Check Logitech's TrueForce files are installed for that game (Setup page), the game launches with `logi-launch %command%` (which sets the raw-HID mode and stages the SDK forwarder; hand-set `PROTON_ENABLE_HIDRAW=1` remains a fallback), and Steam Input is disabled for the game |
+| TrueForce worked, then never again after a game crash or hard kill | The wheel's session latched: a session killed before its teardown reached the wheel leaves the next SDK session opening fine (SetForceMode succeeds) but never streaming. **Power-cycle the wheel base before relaunching.** `LOGI_TF_REARM=1` enables an experimental pre-launch re-arm in `logi-launch`; it is off by default and unvalidated |
+| No engine texture and dark rev lights in AC EVO | A leftover `LOGI_ESCAPE_RELAY=0` in the game's launch options starves both; remove it. `logi-launch %command%` starts the telemetry bridge and the texture merge itself |
 | Wheel oscillates hard during a load screen | Keep hands clear during AC EVO map loads; the driver damps game-uploaded springs (`wheel_spring_damping`, default 25) to keep the wheel's over-torque failsafe from tripping |
 | G923: no force feedback in a game | Remove `PROTON_ENABLE_HIDRAW=1` from the game's launch options; that recipe is for the RS50 / G PRO and breaks the G923. No launch options, Steam Input off. See [[G923]] |
 | G923: another driver grabbed the wheel | The packaged udev rule reclaims `c266`/`c267`/`c26e` automatically; replug and check `dmesg`. If you run berarma's new-lg4ff, note this driver blacklists it (it races for the same PIDs) |
@@ -82,6 +84,9 @@ the [[Sysfs API Reference]].)
 - **Strong forces when reversing** in sims that model self-aligning torque:
   real-car physics surfacing through a direct-drive motor, identical on
   Windows. Lower `wheel_strength` if it is too much.
+- **The rev strip goes dark when telemetry stops**: deliberate. The display
+  follows the game's live data and darkens on telemetry loss rather than
+  freezing at the last level.
 
 ## Reporting a bug
 

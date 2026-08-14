@@ -25,8 +25,8 @@ stream so haptics and force feedback agree instead of fighting.
 An engine note through the wheel rim: a fundamental tone at the engine's
 firing rate plus harmonics, louder with throttle, present at idle, silent
 when the engine is off. The rev LEDs fill with RPM (on the RS50 using your
-active LIGHTSYNC slot's colors and direction; on a real G PRO rim the onboard
-profile owns the colors). On a G923 the helper drives the
+active LIGHTSYNC slot's colors, drawn center-out; on a real G PRO rim the
+onboard profile owns the colors). On a G923 the helper drives the
 five LED pairs of the strip directly (they are also standard Linux LEDs,
 see [[G923]]). On the Xbox edition that is new in 0.34.0 and has not yet been
 confirmed in a game.

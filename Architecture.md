@@ -57,13 +57,18 @@ What it does:
 - **Texture routing**: vibration-class effects (rumble, fast periodics) can
   stream on the wheel's TrueForce audio channel instead of modulating the
   steering axis, matching the Windows KF/TF split (`wheel_texture_route`).
+- **Texture merge**: a telemetry-driven engine texture can be merged into a
+  game's own live TrueForce stream (`wheel_tf_merge`), the same merge G HUB
+  performs on Windows for AC EVO; the `logi-rpm-bridge` helper feeds it
+  (`wheel_texture_rpm`) and the rev-light level (`wheel_rev_level`) from
+  the game's own telemetry.
 - **Settings**: every G HUB setting via HID++ on interface 1, exposed as
   sysfs `wheel_*` attributes plus Oversteer-compatible aliases. See the
   [[Sysfs API Reference]].
 - **TrueForce passthrough**: interface 2's hidraw node is left open for
   userspace, which is how the SDK-under-Proton recipe and libtrueforce work.
 - **Self-healing**: a 20-second range poll detects external range changes
-  (the SDK's session-init 90° push) and auto-restores, gated by several
+  (a live SDK session's 90° push) and auto-restores, gated by several
   safety checks.
 
 ## The userspace workspace: userspace/logi-wheel
