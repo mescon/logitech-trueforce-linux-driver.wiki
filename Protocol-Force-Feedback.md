@@ -66,6 +66,30 @@ There is no idle keepalive: the endpoint is silent when no effect plays.
 re-analysis proved that was a DualShock 4 lightbar report to a different
 device that was plugged in at capture time, and the driver does not send it.)
 
+### One writer at a time
+
+The endpoint is an interrupt OUT with a 1 ms interval, so it carries one
+packet per millisecond **in total**, not one per writer. Two senders at
+1 kHz therefore take turns on it, one frame each, and since bytes 6-9 are a
+level the wheel holds rather than an event, the motor then alternates
+between their two targets every millisecond: a 500 Hz square wave, plus each
+side's samples at half rate. Measured on an RS50 with the driver and a
+userspace producer both streaming, with the before/after numbers and the
+audible signature, in the repo's `docs/TRUEFORCE_PROTOCOL.md` ("One writer
+at a time").
+
+The rule that follows: take the stream, do not join it. The driver
+implements its half of that. It detects a userspace writer on interface 2
+and stops sending packets of its own (`stream_yield`, on by default), and
+while yielding it does not go silent: when it has an effect of its own
+running it writes that net force into bytes 6-9 of the owner's packet on the
+way past, so one packet carries the owner's samples and the driver's force.
+With no effect running it leaves those bytes alone, because a native SDK
+session puts the **game's** force there and overwriting it would trade force
+feedback for dead centre. Two userspace programs get no such help from the
+endpoint and must arbitrate between themselves; the ones this project ships
+do it with a per-wheel lease (see [[Simulated TrueForce]]).
+
 ## The driver's effect engine
 
 The wheel firmware only understands raw constant forces on this endpoint,

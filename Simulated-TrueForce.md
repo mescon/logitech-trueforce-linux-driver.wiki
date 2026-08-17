@@ -114,15 +114,49 @@ consent-gated test sweep: a synthetic RPM run-up so you can feel the effect
 and calibrate intensity with no game running. Hold the rim first; it is a
 direct-drive wheel.
 
+If something is already streaming to that wheel (the helper itself with a
+game running, or a second sweep), the sweep refuses and names what has it,
+rather than taking turns with it on an endpoint that only one program can
+own. It asks for the wheel **before** the countdown, so a refusal arrives
+before you have been told to hold the rim.
+
 ## Good to know
 
 - Simulated TrueForce and games with built-in TrueForce do not fight: the
   helper only plays while the game's data is flowing, and games with native
   TrueForce support stream their own effects directly without using the
   simulation.
+- **One streamer per wheel.** The wheel's TrueForce endpoint carries one
+  packet per millisecond in total, so two programs writing it take turns
+  rather than sharing, and the motor ends up buzzing at a fixed 500 Hz
+  instead of playing either one (see [[Troubleshooting]]). Whoever streams
+  therefore takes a lease on that wheel first: a lock file under the runtime
+  directory with the holder's name in it, released by the kernel if the
+  holder dies, so nothing has to be cleaned up after a crash. It is per
+  wheel, so a second wheel is unaffected, and advisory: a program that knows
+  nothing about it still streams, and a system with nowhere to put the file
+  carries on as before.
+- **The relay port takes one consumer.** A unicast datagram goes to exactly
+  one socket, whatever socket options the listeners set, so `logi-tf-sim`
+  and `logi-rpm-bridge` cannot both read port 20780. Whichever loses says so
+  and names the other: the bridge exits (the socket is its whole job) and
+  the helper carries on without its relay games. Move one of them with the
+  bridge's `LOGI_RPM_PORT` or the helper's `port.relay`, and send your
+  telemetry to both ports, if you really want the two at once.
+- **How far behind the engine it can get is bounded by time, not by buffer
+  size.** The stream holds at most 128 ms of samples and drops the oldest
+  beyond that (counted, and reported), so a moment of system load costs you
+  a fraction of a second of engine note rather than putting the note a
+  second behind the car for the rest of the session. Measured on the wire
+  after fifteen seconds of continuous streaming, a change in engine speed
+  starts coming out of the wheel 15 ms later and has fully taken over the
+  note by 90 ms.
 - The rev-light feeder runs at G HUB's own cadence (~60 Hz), writing only
   when the level actually changes, so a rev sweep keeps up with the engine;
-  see [[Simulated TrueForce Internals]].
+  see [[Simulated TrueForce Internals]]. It drives the strip of the wheel it
+  is streaming to, and stands aside entirely while `logi-rpm-bridge` is
+  feeding that strip during a native-TrueForce session, so the two never
+  write different mappings over each other.
 - The helper plays through [[libtrueforce]], the project's own version of
   Logitech's TrueForce support.
 

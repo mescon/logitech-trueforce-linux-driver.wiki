@@ -44,6 +44,31 @@ the game's own TrueForce, turn the raw path off for that one game in
 
 You keep force feedback and get simulated TrueForce instead.
 
+## A harsh buzz, or an engine note an octave low
+
+**Fixed in 0.37.0**, so update if you are on 0.36.0 or older. What you
+would have heard: a constant harsh buzz through the rim that stays at the
+same pitch no matter what the engine does, with the engine note itself
+playing about an octave lower and thinner than it should.
+
+Neither was a tuning problem. The wheel's TrueForce endpoint carries one
+packet per millisecond in total, so two programs streaming to it at once do
+not share it, they take turns, one frame each. The torque field is a level
+the wheel holds rather than an event, so it then alternated between the two
+programs' values every millisecond: a 500 Hz square wave on the motor, which
+is the buzz, while each side's samples arrived at half rate, which is the
+octave (issue #59). Measured on an RS50 before and after: packets carrying
+samples 49% to 99%, gaps between them 2.000 ms to 1.000 ms, and the 500 Hz
+component gone.
+
+The kernel driver now steps aside when a program is streaming to the wheel,
+carrying its own force inside that program's packets rather than sending
+competing ones, and this project's own streamers take a lease on the wheel
+so they cannot collide either. Nothing to configure. The wire measurements
+are in `docs/TRUEFORCE_PROTOCOL.md`, and the module parameter that turns the
+driver's half off again, `stream_yield`, is documented with the others in
+`docs/SYSFS_API.md`.
+
 ## Common symptoms
 
 | Symptom | Fix |
@@ -57,6 +82,8 @@ You keep force feedback and get simulated TrueForce instead.
 | Steering feels off-center | Hold the rim physically straight, then `echo 1 > "$H/wheel_calibrate_here"` (or the Calibrate action in logi-wheel) |
 | Rumble shakes the steering instead of buzzing the rim | Check `cat "$H/wheel_texture_route"` says `tf`; texture belongs on the haptic channel |
 | No FFB in a DirectInput game (Le Mans Ultimate etc.) | Launch it with `logi-ffb %command%`, which sets up the force-feedback path; without the proxy these games need `PROTON_ENABLE_HIDRAW=0`. See [[Force Feedback in Games]] |
+| No force at all in the **next** game after playing a DirectInput sim | **Fixed in 0.37.0**; update. `logi-ffb` used to leave the wheel's force gain at zero on exit, and that gain is a device-wide setting nothing else resets, so every following game felt dead until the wheel was replugged. On an older version, replug the wheel |
+| Lights, engine texture or settings land on the **other** wheel | **Fixed in 0.37.0**; update. With two wheels attached, several pieces used to pick one by position (the first match in sysfs, the first event node that looked like a wheel) rather than by identity, and `logi-launch` armed the texture merge on every direct-drive wheel and cleared them all on exit, so quitting one game disturbed a session on the other. Each piece now carries the wheel's own id, and on a mixed rig `logi-launch --wheel dd` / `--wheel g923` picks which one the session is for. See [[Force Feedback in Games]] |
 | Pedals read as fully pressed when released (in game) | A side effect of `PROTON_ENABLE_HIDRAW=1`: the game is reading the wheel's raw HID reports, which use the opposite convention to the Linux input layer. Turn on the game's own "invert axis" for those pedals, or unset the variable if you do not need TrueForce. Nothing is wrong with the wheel. |
 | TrueForce does not turn on in a game that supports it | Check Logitech's TrueForce files are installed for that game (Setup page), the game launches with `logi-launch %command%` (which sets the raw-HID mode and stages the SDK forwarder; hand-set `PROTON_ENABLE_HIDRAW=1` remains a fallback), and Steam Input is disabled for the game |
 | TrueForce worked, then never again after a game crash or hard kill | The wheel's session latched: a session killed before its teardown reached the wheel leaves the next SDK session opening fine (SetForceMode succeeds) but never streaming. **Power-cycle the wheel base before relaunching.** `LOGI_TF_REARM=1` enables an experimental pre-launch re-arm in `logi-launch`; it is off by default and unvalidated |

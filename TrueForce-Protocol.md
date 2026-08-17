@@ -94,7 +94,13 @@ byte[60-63]: window[12]
 Layout invariants observed across captures:
 
 - A **13-slot rolling window** holds the most recent samples, oldest at
-  `window[0]`. Each packet advances the window by **4 new samples**.
+  `window[0]`. Each packet advances the window by **as many samples as byte
+  10 declares**, which is a count and not a constant: G Hub sends 4 nearly
+  always and 5 in some captures, and libtrueforce sends 4 in the steady
+  state, fewer when a drain came up short, and up to 12 on a packet making
+  up for a coalesced timer expiry. 13 is the ceiling the window can express;
+  8 and 12 are hardware-confirmed to render, by ear and on the wire against
+  the 4-sample form.
 - Every sample is duplicated (L and R); the wheel is single-motor, the
   stereo is ceremonial.
 - Samples are u16 LE **offset binary** (centre `0x8000`, `0x0000` = full
@@ -110,12 +116,34 @@ Layout invariants observed across captures:
   its game force in cur and independent audio in the window of the same
   packet.
 
-Packet cadence: libtrueforce streams 250 Hz (1 kHz effective sample rate);
+Packet cadence: libtrueforce streams 1000 Hz (4 kHz effective sample rate);
 the kernel driver's unified texture stream runs 1000 Hz from 0.30.0 (333 Hz
 before, see Protocol: Force Feedback); games send anywhere
 from 250 to ~1000 packets/s (AC EVO at the top) and the wheel accepts the
-whole range. Under input starvation the sender repeats the previous window
-(Windows does the same) and the wheel gradually unwinds.
+whole range. Under input starvation the sender holds the window for a few
+ticks and then flushes it toward centre while the held force unwinds
+(Windows does something similar). In the other direction, a producer faster
+than the wire does not stall: libtrueforce bounds the backlog by time
+(128 ms), dropping and counting the oldest samples, because a deep buffer
+that fills and stays full puts about a second between what the car does and
+what the rim does.
+
+## One writer at a time
+
+The endpoint carries one packet per millisecond in total, so two programs
+streaming to it do not share it, they take turns, and the wheel then
+alternates between their two torque targets every millisecond: a 500 Hz
+square wave on the motor, with each side's samples playing at half rate.
+The measurements from an RS50 (packets carrying samples 49% vs 99%, gaps
+2.000 ms vs 1.000 ms, the odd-harmonic signature that identifies it by ear),
+and the three rules an implementer needs, are in the repo's
+`docs/TRUEFORCE_PROTOCOL.md` under "One writer at a time".
+
+In short: take the stream rather than joining it. The Linux driver yields
+automatically when it sees a userspace writer on interface 2, and carries
+its own force in that writer's packets instead of sending its own (see
+[[Protocol Force Feedback]]); two userspace programs must arbitrate between
+themselves, which the ones shipped here do with a per-wheel lease.
 
 ## Type 0x0e: operating range
 
@@ -175,7 +203,8 @@ work: the firmware demultiplexes by packet content and the two coexist.
 - The type-0x02 motor field, status byte and checksum-like byte 17 are
   undecoded; correlating the motor field against commanded torque on a live
   wheel would pin it down.
-- Some captures show byte 10 = `0x05` (5 new samples), which libtrueforce
-  does not use.
+- Why G Hub occasionally sends byte 10 = `0x05` is unexplained; the field is
+  a count and the wheel honours counts either side of it, so the interesting
+  part is what makes G Hub choose a fifth sample rather than whether it may.
 - Whether the 48 init floats are game-specific or universal is unconfirmed;
   the same data produces working TrueForce across BeamNG and ACC.

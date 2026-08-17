@@ -60,8 +60,10 @@ wheel you have plugged in, and does it: force feedback for older DirectInput
 sims, the game's own TrueForce where it supports it, engine texture and live
 rev lights from the game's own telemetry in AC EVO, simulated TrueForce and
 rev lights everywhere else, and it tears everything down when the game
-exits. The Setup page shows what it will do for each
-of your games, which differs by wheel. Details in
+exits. With two wheels attached it settles on one of them (`--wheel dd` or
+`--wheel g923` says which) and everything it starts goes there, so a game on
+one wheel cannot disturb a session on the other. The Setup page shows what
+it will do for each of your games, which differs by wheel. Details in
 [[Force Feedback in Games]].
 
 One thing it cannot do for you: **turn Steam Input off** for the game

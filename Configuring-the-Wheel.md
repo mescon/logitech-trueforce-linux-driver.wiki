@@ -52,6 +52,16 @@ Highlights:
   and animation direction. Changes apply to the wheel immediately.
 - **Texture group** (new in 0.35.0) among the settings: the kernel TrueForce
   texture merge and its feel knobs, cylinder count included.
+- **Rev lights read as live state, not as a slider.** The strip belongs to
+  whatever is feeding it: `logi-rpm-bridge` during a game with the texture
+  merge, `logi-tf-sim` from telemetry otherwise, both writing it up to 60
+  times a second. An editable row was a third writer racing them, and the
+  one that lost looked like a broken control, so the row now shows the level
+  the way its neighbours show live values. This is about who owns the strip,
+  not about what the hardware accepts: the wheel still takes a level, so a
+  script can `echo` one into `wheel_rev_level`, and a deliberate LED test
+  asking for one specific pattern still lands, through a path that validates
+  the value and gates on wheel mode exactly as a normal write does.
 - **Info / Testing**, the page the app opens on: the wheel's name, serial and
   firmware in one copyable block, a live input tester (rotating wheel
   diagram, button and pedal readouts, so you can answer "does this button
