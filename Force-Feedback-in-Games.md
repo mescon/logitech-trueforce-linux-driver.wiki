@@ -234,7 +234,18 @@ engine note instead. Confirmed on hardware.
 **Assetto Corsa Competizione** and **Assetto Corsa EVO** are verified end to
 end under Proton: steering, full force feedback, TrueForce and (in EVO)
 telemetry rev lights all at once, with `logi-launch %command%` and Steam
-Input disabled. Native TrueForce works end to end since 0.35.0 (a registry
+Input disabled.
+
+The rev lights come in two styles, chosen in the app (the Setup page's
+game card in the window, the `b` key in the terminal) and stored in
+`~/.config/logi-wheel/launch.conf`:
+
+- **Full bar** (the default): the first LED lights as soon as the engine
+  turns and the strip fills to all ten at the limiter.
+- **Dashboard band**: dark until the car's own first shift light, then
+  filling to the limiter, which is what the car's dashboard does and what
+  G HUB shows on Windows. The thresholds come live from the game, per car,
+  so nothing is configured per title. Native TrueForce works end to end since 0.35.0 (a registry
 fix plus a range-answering SDK forwarder). Other games with
 built-in TrueForce (Le Mans Ultimate and the rest) use the same files and are
 expected to work; a confirmation for any of them is welcome, good or bad.

@@ -74,6 +74,14 @@ Highlights:
     with no built-in TrueForce, the helper builds that texture from the
     game's live data. Setup has its master switch and per-game switches.
 
+  Each game's card carries the one launch line to paste into Steam, what
+  the wrapper will do for that game on the wheel you have attached, and,
+  where the driver blends the engine note in, whether that game's SDK
+  forwarder is staged yet and which rev-light style the strip uses (a full
+  bar, or the car's own dashboard band). Since 0.36.0 the card also says
+  when a setting is written by something other than you, so a read-only
+  row reads as informative rather than broken.
+
   See [[Force Feedback in Games]] for the plain-English explainer, and
   [[Simulated TrueForce]] for the helper in detail.
 
