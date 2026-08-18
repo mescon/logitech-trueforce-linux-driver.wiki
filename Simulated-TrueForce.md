@@ -136,13 +136,16 @@ before you have been told to hold the rim.
   wheel, so a second wheel is unaffected, and advisory: a program that knows
   nothing about it still streams, and a system with nowhere to put the file
   carries on as before.
-- **The relay port takes one consumer.** A unicast datagram goes to exactly
-  one socket, whatever socket options the listeners set, so `logi-tf-sim`
-  and `logi-rpm-bridge` cannot both read port 20780. Whichever loses says so
-  and names the other: the bridge exits (the socket is its whole job) and
-  the helper carries on without its relay games. Move one of them with the
-  bridge's `LOGI_RPM_PORT` or the helper's `port.relay`, and send your
-  telemetry to both ports, if you really want the two at once.
+- **Both readers of the relay port get the telemetry.** A unicast datagram
+  goes to exactly one socket whatever options the listeners set, so
+  `logi-tf-sim` and `logi-rpm-bridge` cannot both read port 20780 directly.
+  They no longer have to: whichever has the port forwards every datagram to
+  the fan-out ports behind it (20782 to 20784), and whichever arrives second
+  reads one of those. It also takes 20780 back if the first one exits, so
+  the survivor keeps receiving telemetry sent where every producer sends it.
+  You do not have to stop either program, and nothing needs a different
+  port; `LOGI_RPM_PORT` and `port.relay` still move the whole block if a
+  producer of yours needs a different one.
 - **How far behind the engine it can get is bounded by time, not by buffer
   size.** The stream holds at most 128 ms of samples and drops the oldest
   beyond that (counted, and reported), so a moment of system load costs you
