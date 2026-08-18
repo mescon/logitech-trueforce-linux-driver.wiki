@@ -122,7 +122,7 @@ When you contribute a capture, note the wheel model, firmware
 ran. Small, single-action captures (one slider sweep, one LED change) are
 far easier to decode than a whole session.
 
-What a capture has settled, historically: the entire settings protocol, the
+What captures have settled: the entire settings protocol, the
 force stream, the LIGHTSYNC pair, the TrueForce init and framing, the
 90-degree launch reset root cause, and the pedal-curve mechanism. See the
 revision history in `docs/PROTOCOL_SPECIFICATION.md` in the repo for the
@@ -134,5 +134,5 @@ The three packages (`logitech-trueforce-dkms`, `logi-wheel`, `logi-wheel-gui`)
 ship on AUR, as Debian `.deb`s on Releases, on COPR (Fedora akmod) and on
 OBS (openSUSE); see [[Installation]]. The packaging sources live under
 `packaging/` in the repo. The app packages carry `Provides`/`Replaces`/
-`Conflicts` (`Obsoletes` on RPM) on their pre-0.20.0 names `logi-dd` and
+`Conflicts` (`Obsoletes` on RPM) on the older names `logi-dd` and
 `logi-dd-gui`, and install those as symlinks, so upgrades move over cleanly.

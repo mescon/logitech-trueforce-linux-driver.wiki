@@ -153,7 +153,7 @@ are actuated:
 
 - `tf` (default): streamed on the wheel's TrueForce audio-haptic channel,
   the same physical path the Windows SDK uses for texture. Steering-class
-  effects stay on the force channel, so rumble no longer modulates the
+  effects stay on the force channel, so rumble does not modulate the
   steering axis.
 - `kf`: legacy; everything summed into the single steering force. Kept as a
   fallback and for A/B comparison.
@@ -166,7 +166,7 @@ full scale so a synthetic full-scale rumble cannot hijack steering torque.
 
 ### wheel_tf_merge (RW: `0`/`1`)
 
-The kernel texture merge (new in 0.35.0): blends a telemetry-driven engine
+The kernel texture merge: blends a telemetry-driven engine
 texture into a game's own live TrueForce stream, stamping the byte-11
 sample marker so the wheel renders it (see [[TrueForce Protocol]]). This is
 what gives Assetto Corsa EVO its engine buzz: the game drives force through
@@ -186,7 +186,7 @@ The live engine RPM feeding the merged texture. Normally written by
 Cylinder count used to derive the firing rate the merged engine texture is
 built from. Treat it as a feel knob rather than a realism setting: a
 direct-drive motor's excursion falls as 1/f^2, so high counts put the
-fundamental above the feelable band. The default was 8 before 0.35.0.
+fundamental above the feelable band.
 
 ### wheel_calibrate (W: `0`-`65535`)
 
@@ -251,9 +251,9 @@ Pedal response is a 64-point `0x80A4` curve applied on the **wheel
 base**, at axes 1/2/3 for throttle/brake/clutch.
 
 Not on the pedal unit, despite it having its own `0x80A4` store. That store
-accepts an upload and reports it back as loaded, but never applies it - so
-before 0.21.0 every pedal curve, sensitivity and deadzone silently did
-nothing while reading back plausible values. Proven on an RS50 with a step
+accepts an upload and reports it back as loaded, but never applies it, so a
+curve written there does nothing while reading back plausible values. Curves
+therefore go to the base, one axis up. Proven on an RS50 with a step
 curve, which an applied curve makes impossible to sweep through: on the
 pedal MCU the axis swept straight through it, on base axis 1 the axis
 snapped to the plateau exactly.

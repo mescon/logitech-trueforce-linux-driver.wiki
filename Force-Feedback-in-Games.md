@@ -223,11 +223,11 @@ in. Every other sim needs no launch options for plain force feedback. The
 full story is on [[G923]]. In the table below, only the "Simulated TrueForce"
 column applies to a G923.
 
-Since 0.29.0 that includes **Assetto Corsa Competizione and EVO**, which used
-to be the gap: they have real TrueForce, but it travels through a Logitech
-SDK this wheel does not answer, so it never arrived. Their telemetry is now
-read from the game's shared memory by `logi-tf-relay` and synthesized into an
-engine note instead. Confirmed on hardware.
+That includes **Assetto Corsa Competizione and EVO**. They have real
+TrueForce, but it travels through a Logitech SDK this wheel does not answer,
+so it never reaches a G923. Their telemetry is instead read from the game's
+shared memory by `logi-tf-relay` and synthesized into an engine note.
+Confirmed on hardware.
 
 ## Game compatibility
 
@@ -245,7 +245,7 @@ game card in the window, the `b` key in the terminal) and stored in
 - **Dashboard band**: dark until the car's own first shift light, then
   filling to the limiter, which is what the car's dashboard does and what
   G HUB shows on Windows. The thresholds come live from the game, per car,
-  so nothing is configured per title. Native TrueForce works end to end since 0.35.0 (a registry
+  so nothing is configured per title. Native TrueForce works end to end (a registry
 fix plus a range-answering SDK forwarder). Other games with
 built-in TrueForce (Le Mans Ultimate and the rest) use the same files and are
 expected to work; a confirmation for any of them is welcome, good or bad.
@@ -267,15 +267,15 @@ data. Notes for the starred and blocked rows are below the table.
 | ✅ Assetto Corsa Competizione | Proton | Automatic | Yes | Not needed | Install Logitech's TrueForce files; launch with `logi-launch %command%`; turn off Steam Input |
 | ✅ Assetto Corsa EVO | Proton | Automatic | Yes* | Not needed | Install Logitech's TrueForce files; launch with `logi-launch %command%`; turn off Steam Input |
 | 🟢 Assetto Corsa (original) | Proton | Automatic | No | No | Just drive; force feedback works out of the box. Turn off Steam Input |
-| 🟢 Automobilista 2 | Proton | Automatic | No | Yes, now | Turn on the game's telemetry (Project CARS 2 format) to 127.0.0.1; run Simulated TrueForce. Turn off Steam Input |
-| 🟢 Project CARS 2 | Proton | Automatic | No | Yes, now | Turn on the game's telemetry (Project CARS 2 format); run Simulated TrueForce. Turn off Steam Input |
+| 🟢 Automobilista 2 | Proton | Automatic | No | Yes | Turn on the game's telemetry (Project CARS 2 format) to 127.0.0.1; run Simulated TrueForce. Turn off Steam Input |
+| 🟢 Project CARS 2 | Proton | Automatic | No | Yes | Turn on the game's telemetry (Project CARS 2 format); run Simulated TrueForce. Turn off Steam Input |
 | ✅ Le Mans Ultimate | Proton | DirectInput | No | Unlikely | Launch with `logi-ffb %command%` (handles the hidraw path), or `PROTON_ENABLE_HIDRAW=0` without it; turn off Steam Input |
 | 🟢 rFactor 2 | Proton | DirectInput | No | Unlikely | Launch with `logi-ffb %command%` (handles the hidraw path), or `PROTON_ENABLE_HIDRAW=0` without it; turn off Steam Input |
-| 🟢 iRacing | Proton | DirectInput | No | Unlikely | Now playable on Linux. Launch with `logi-ffb %command%` (handles the hidraw path), or `PROTON_ENABLE_HIDRAW=0` without it; turn off Steam Input |
+| 🟢 iRacing | Proton | DirectInput | No | Unlikely | Launch with `logi-ffb %command%` (handles the hidraw path), or `PROTON_ENABLE_HIDRAW=0` without it; turn off Steam Input |
 | 🟢 RaceRoom | Proton | DirectInput | No | Unlikely | Launch with `logi-ffb %command%` (handles the hidraw path), or `PROTON_ENABLE_HIDRAW=0` without it; turn off Steam Input |
 | 🟢 BeamNG.drive | Proton | Automatic | Maybe* | Available | Enable OutGauge telemetry to 127.0.0.1:4444, then turn on Simulated TrueForce for BeamNG in the app's Setup. Turn off Steam Input |
-| 🟢 DiRT Rally 2.0 | Proton | Automatic | Claimed* | Yes, now | Turn on the game's telemetry (port 20777); run Simulated TrueForce. Turn off Steam Input |
-| 🟢 DiRT 4 | Proton | Automatic | No | Yes, now | Turn on the game's telemetry (Codemasters format); run Simulated TrueForce |
+| 🟢 DiRT Rally 2.0 | Proton | Automatic | Claimed* | Yes | Turn on the game's telemetry (port 20777); run Simulated TrueForce. Turn off Steam Input |
+| 🟢 DiRT 4 | Proton | Automatic | No | Yes | Turn on the game's telemetry (Codemasters format); run Simulated TrueForce |
 | 🟢 EA Sports WRC | Proton | Automatic | No | Available | Turn on the game's telemetry output (port 20777), then enable Simulated TrueForce for EA WRC in the app's Setup |
 | 🟢 EA F1 (F1 22-25) | Proton | Automatic | No | Available | Turn on the game's UDP telemetry (port 20777), then enable Simulated TrueForce for the F1 series in the app's Setup |
 | 🟢 Richard Burns Rally | Proton | Automatic | No | Possible later | Just drive; force feedback works out of the box. A telemetry plugin could feed Simulated TrueForce |
@@ -299,7 +299,7 @@ data. Notes for the starred and blocked rows are below the table.
   texture itself on any platform (it never calls the SDK's texture entry
   points); on Windows, G HUB's stack synthesises the engine buzz from the
   game's telemetry and merges it into the stream carrying the game's force.
-  Since 0.35.0 the kernel driver performs that same merge (`wheel_tf_merge`),
+  The kernel driver performs that same merge (`wheel_tf_merge`),
   validated by feel on an RS50, and the same telemetry (live RPM, first
   shift light and redline, per car) drives the rev-light strip. `logi-launch`
   starts the bridge that feeds both; a leftover `LOGI_ESCAPE_RELAY=0` in
@@ -315,13 +315,13 @@ data. Notes for the starred and blocked rows are below the table.
   anti-cheat, so it now runs. Its force feedback uses DirectInput, so treat it
   like Le Mans Ultimate. It has no built-in TrueForce (the "TrueForce" figure
   in Windows G HUB is a generic Windows-only layer, not part of the game).
-- **Simulated TrueForce, today vs later.** "Yes, now" games work with the
-  helper as shipped (DiRT Rally 2.0, DiRT 4, Automobilista 2, Project CARS 2).
-  "Planned" games broadcast their live data over the local network and are
-  now supported (BeamNG.drive, EA F1, EA Sports WRC). "Possible
-  later" games could be supported but are lower priority. "Unlikely" games
-  only expose their data in a form that is much harder to read on Linux, so
-  Simulated TrueForce is not expected for them soon.
+- **The Simulated TrueForce column.** "Yes" means the helper drives that game
+  as shipped, either from its network telemetry (DiRT Rally 2.0, DiRT 4,
+  Automobilista 2, Project CARS 2, BeamNG.drive, EA F1, EA Sports WRC) or
+  through the relay for the shared-memory sims. "Available" means the same
+  through a setting you turn on in the game. "Possible later" means the game
+  publishes usable data but nothing reads it yet. "Unlikely" means the game
+  only exposes its data in a form that is much harder to read on Linux.
 - **Blocked titles.** Forza Motorsport (2023) and Forza Horizon 5 are not
   reliably playable on Linux (anti-cheat / Microsoft Store); their TrueForce
   is a Windows-only story. Gran Turismo 7 is PS5-only and is listed only

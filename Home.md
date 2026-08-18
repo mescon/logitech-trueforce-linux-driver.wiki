@@ -107,7 +107,7 @@ expected to work · 🟡 needs a tester
 | Force feedback (works like a normal Linux wheel, full effect suite) | ✅ | 🟢 |
 | Force feedback in DirectInput games (the older force-feedback method, via `logi-ffb`) | 🟡 | 🟡 |
 | TrueForce haptics (Proton, using Logitech's TrueForce files) | ✅ | 🟢 |
-| AC EVO engine texture + rev lights from the game's own telemetry (kernel merge + bridge, 0.35.0) | ✅ | 🟢 |
+| AC EVO engine texture + rev lights from the game's own telemetry (kernel merge + bridge) | ✅ | 🟢 |
 | Rotation range (90 to 2700°), strength, damping, filters | ✅ | 🟢 |
 | Pedal response curves, sensitivity, deadzones, combined pedals | ✅ | 🟢 |
 | RS Shifter & Handbrake (shift, digital + analog handbrake) | ✅ | 🟢 |

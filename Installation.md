@@ -19,10 +19,10 @@ same reason: it boots as `046d:c275` speaking the console's protocol, and is
 switched to `046d:c276` on every plug-in, after which it is an ordinary RS50
 to everything here.
 
-## Renamed in 0.20.0: logi-dd is now logi-wheel
+## App names: logi-wheel, with logi-dd kept as an alias
 
-The settings app changed name: `logi-dd` is now **`logi-wheel`**, and
-`logi-dd-gui` is now **`logi-wheel-gui`**. The driver, `logi-ffb` and
+The settings app is **`logi-wheel`** and the window is **`logi-wheel-gui`**;
+`logi-dd` and `logi-dd-gui` remain as symlinks. The driver, `logi-ffb` and
 `logi-tf-sim` keep their names. ("dd" meant direct drive, and the app now
 configures the gear-driven G923 too.)
 
@@ -174,8 +174,7 @@ own SDK DLLs, which cannot be redistributed; see
 Two NixOS-specific notes:
 
 - The helpers live under the package's own `share/logitech-trueforce`
-  directory rather than `/usr/share`, and the apps find them there. This
-  needs 0.29.0 or later; before that the lookup only knew about `/usr`.
+  directory rather than `/usr/share`, and the apps look there too.
 - `sudo ./tools/setup.sh` is the from-source route and is not the way in on
   NixOS: it writes to `/etc` and `/usr`. Use the module. To place the relay
   into a game's Proton prefix, use the settings app's per-game "Install

@@ -31,13 +31,13 @@ fn6/fn7 only exist on 0x807A; sending them to 0x807B returns error 7
 
 ## Things that will waste your evening
 
-Four findings from the 0.30.0 LED work, each of which made the driver look
-broken while it was reporting success at every layer.
+Four behaviours of this protocol that make a driver look broken while every
+layer reports success.
 
 **A `0x807A fn6` payload carries the rev-display LEVEL (byte 9 in the bare
 pair form), not a LED count and not a commit flag.** It is the same command
 `wheel_rev_level` sends. Writing a
-zero there switches every LED off. The driver used to send exactly that as a
+zero there switches every LED off. Sending exactly that as a
 "pre-config" immediately before uploading colours, so a lit strip went dark
 and the colours never appeared. G HUB sends `0x0a` once, before touching
 colours, and never a zero.

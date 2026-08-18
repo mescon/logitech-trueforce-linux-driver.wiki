@@ -50,7 +50,7 @@ Highlights:
 
 - **LIGHTSYNC editor** with per-slot colors (HSV picker), effect, brightness
   and animation direction. Changes apply to the wheel immediately.
-- **Texture group** (new in 0.35.0) among the settings: the kernel TrueForce
+- **Texture group** among the settings: the kernel TrueForce
   texture merge and its feel knobs, cylinder count included.
 - **Rev lights read as live state, not as a slider.** The strip belongs to
   whatever is feeding it: `logi-rpm-bridge` during a game with the texture
@@ -88,7 +88,7 @@ Highlights:
   the wrapper will do for that game on the wheel you have attached, and,
   where the driver blends the engine note in, whether that game's SDK
   forwarder is staged yet and which rev-light style the strip uses (a full
-  bar, or the car's own dashboard band). Since 0.36.0 the card also says
+  bar, or the car's own dashboard band). The card also says
   when a setting is written by something other than you, so a read-only
   row reads as informative rather than broken.
 
@@ -98,9 +98,9 @@ Highlights:
   ![logi-wheel-gui Setup](images/logi-wheel-setup.png)
 
 - **Profiles**: on a wheel with onboard slots, onboard mode shows its five
-  named slots (renameable, and since 0.35.0 the slot picker has a Back
+  named slots (renameable, with a Back
   button); desktop mode manages computer-side presets you can save (a
-  dedicated Save button since 0.35.0), apply and delete. A wheel with no
+  dedicated Save button), apply and delete. A wheel with no
   onboard slots gets the desktop presets only.
 
 ## More than one wheel

@@ -18,13 +18,11 @@ permissions, tools) and names the exact fix for anything that fails.
 
 ## Force feedback stopped when TrueForce was set up
 
-**Fixed in 0.34.0.** If you are on an older version, this is what happened.
+Requires 0.34.0 or newer, and needs no configuration.
 
 Reaching Logitech's SDK needs the game to read the wheel over raw HID, which
-`PROTON_ENABLE_HIDRAW` enables. On that path a game that drives force the
-older Windows way had nowhere to send it, so force feedback went silent the
-moment TrueForce was set up. The driver now provides what that path was
-missing, and it is on by default.
+`PROTON_ENABLE_HIDRAW` enables. A game that drives force the older Windows
+way needs somewhere to send it on that path, which the driver provides.
 
 Two side effects of raw HID remain, because they are the game reading a
 control at rest by a different convention:
@@ -46,35 +44,25 @@ You keep force feedback and get simulated TrueForce instead.
 
 ## A harsh buzz, or an engine note an octave low
 
-**Fixed in 0.37.0**, so update if you are on 0.36.0 or older. What you
-would have heard: a constant harsh buzz through the rim that stays at the
-same pitch no matter what the engine does, with the engine note itself
-playing about an octave lower and thinner than it should.
+Requires 0.37.0 or newer. Update, and there is nothing to configure.
 
-Neither was a tuning problem. The wheel's TrueForce endpoint carries one
-packet per millisecond in total, so two programs streaming to it at once do
-not share it, they take turns, one frame each. The torque field is a level
-the wheel holds rather than an event, so it then alternated between the two
-programs' values every millisecond: a 500 Hz square wave on the motor, which
-is the buzz, while each side's samples arrived at half rate, which is the
-octave (issue #59). Measured on an RS50 before and after: packets carrying
-samples 49% to 99%, gaps between them 2.000 ms to 1.000 ms, and the 500 Hz
-component gone.
-
-The kernel driver now steps aside when a program is streaming to the wheel,
-carrying its own force inside that program's packets rather than sending
-competing ones, and this project's own streamers take a lease on the wheel
-so they cannot collide either. Nothing to configure. The wire measurements
-are in `docs/TRUEFORCE_PROTOCOL.md`, and the module parameter that turns the
-driver's half off again, `stream_yield`, is documented with the others in
-`docs/SYSFS_API.md`.
+The wheel's TrueForce endpoint carries one packet per millisecond in total,
+so exactly one program streams to it at a time. When two do, the wheel's
+torque target alternates between their values every millisecond, which is a
+fixed 500 Hz buzz through the rim, and each side's samples arrive at half
+rate, which is the octave. The driver stands aside when a program takes the
+stream, carrying its own force inside that program's packets, and this
+project's streamers take a lease on the wheel so they cannot collide with
+each other. The rule and the wire measurements behind it are in
+`docs/TRUEFORCE_PROTOCOL.md`; `stream_yield` in `docs/SYSFS_API.md` turns
+the driver's half of it off.
 
 ## Common symptoms
 
 | Symptom | Fix |
 |---|---|
-| `logi-dd` is gone / where is the app? | It is called `logi-wheel` (and `logi-wheel-gui`) since 0.20.0. Packages upgrade in place and the old names remain as symlinks, so nothing you already run should break; see [[Installation]] |
-| No `wheel_*` files, no FFB (wheel grabbed by `hid-generic`) | The module did not bind. Confirm it is loaded (`lsmod \| grep hid_logitech_dd`), replug the wheel, check `dmesg`. `sudo logi-rebind-wheel` moves it across without a replug (0.31.0 and later; from an older checkout, `sudo ./tools/rebind-wheel.sh`) |
+| `logi-dd` is gone / where is the app? | The apps are `logi-wheel` and `logi-wheel-gui`. The `logi-dd` names remain as symlinks, so existing scripts and launch options keep working; see [[Installation]] |
+| No `wheel_*` files, no FFB (wheel grabbed by `hid-generic`) | The module did not bind. Confirm it is loaded (`lsmod \| grep hid_logitech_dd`), replug the wheel, check `dmesg`. `sudo logi-rebind-wheel` moves it across without a replug |
 | Settings writes return "permission denied" | The udev rule that grants your desktop user access is missing or not applied. `sudo udevadm control --reload-rules && sudo udevadm trigger`, then replug the wheel; no group membership is needed. The apps report this one themselves |
 | Force feedback pulls the wrong way | A native game and a Wine/Proton game can want opposite signs: toggle **Invert constant force** in logi-wheel (the `wheel_ffb_constant_sign` attribute) |
 | A game stops seeing the wheel after a driver reload | Restart Steam completely; its device list goes stale across reloads |
@@ -82,8 +70,8 @@ driver's half off again, `stream_yield`, is documented with the others in
 | Steering feels off-center | Hold the rim physically straight, then `echo 1 > "$H/wheel_calibrate_here"` (or the Calibrate action in logi-wheel) |
 | Rumble shakes the steering instead of buzzing the rim | Check `cat "$H/wheel_texture_route"` says `tf`; texture belongs on the haptic channel |
 | No FFB in a DirectInput game (Le Mans Ultimate etc.) | Launch it with `logi-ffb %command%`, which sets up the force-feedback path; without the proxy these games need `PROTON_ENABLE_HIDRAW=0`. See [[Force Feedback in Games]] |
-| No force at all in the **next** game after playing a DirectInput sim | **Fixed in 0.37.0**; update. `logi-ffb` used to leave the wheel's force gain at zero on exit, and that gain is a device-wide setting nothing else resets, so every following game felt dead until the wheel was replugged. On an older version, replug the wheel |
-| Lights, engine texture or settings land on the **other** wheel | **Fixed in 0.37.0**; update. With two wheels attached, several pieces used to pick one by position (the first match in sysfs, the first event node that looked like a wheel) rather than by identity, and `logi-launch` armed the texture merge on every direct-drive wheel and cleared them all on exit, so quitting one game disturbed a session on the other. Each piece now carries the wheel's own id, and on a mixed rig `logi-launch --wheel dd` / `--wheel g923` picks which one the session is for. See [[Force Feedback in Games]] |
+| No force at all in the **next** game after playing a DirectInput sim | Requires 0.37.0 or newer, where `logi-ffb` hands the wheel's force gain back when it exits. The gain is a device-wide setting nothing else resets, so on an older version replug the wheel to clear it |
+| Lights, engine texture or settings land on the **other** wheel | Requires 0.37.0 or newer, where every piece addresses a wheel by its own identity and a session undoes only what it armed. On a mixed rig, `logi-launch --wheel dd` / `--wheel g923` picks which wheel a game's session is for. See [[Force Feedback in Games]] |
 | Pedals read as fully pressed when released (in game) | A side effect of `PROTON_ENABLE_HIDRAW=1`: the game is reading the wheel's raw HID reports, which use the opposite convention to the Linux input layer. Turn on the game's own "invert axis" for those pedals, or unset the variable if you do not need TrueForce. Nothing is wrong with the wheel. |
 | TrueForce does not turn on in a game that supports it | Check Logitech's TrueForce files are installed for that game (Setup page), the game launches with `logi-launch %command%` (which sets the raw-HID mode and stages the SDK forwarder; hand-set `PROTON_ENABLE_HIDRAW=1` remains a fallback), and Steam Input is disabled for the game |
 | TrueForce worked, then never again after a game crash or hard kill | The wheel's session latched: a session killed before its teardown reached the wheel leaves the next SDK session opening fine (SetForceMode succeeds) but never streaming. **Power-cycle the wheel base before relaunching.** `LOGI_TF_REARM=1` enables an experimental pre-launch re-arm in `logi-launch`; it is off by default and unvalidated |
@@ -91,11 +79,11 @@ driver's half off again, `stream_yield`, is documented with the others in
 | Wheel oscillates hard during a load screen | Keep hands clear during AC EVO map loads; the driver damps game-uploaded springs (`wheel_spring_damping`, default 25) to keep the wheel's over-torque failsafe from tripping |
 | G923: no force feedback in a game | Remove `PROTON_ENABLE_HIDRAW=1` from the game's launch options; that recipe is for the RS50 / G PRO and breaks the G923. No launch options, Steam Input off. See [[G923]] |
 | G923: another driver grabbed the wheel | The packaged udev rule reclaims `c266`/`c267`/`c26e` automatically; replug and check `dmesg`. If you run berarma's new-lg4ff, note this driver blacklists it (it races for the same PIDs) |
-| The light strip stays dark, but every setting saves fine | Check which **onboard profile** is active. The wheel stores five and a profile can keep the strip off entirely; LED writes still report success on such a profile, so the driver looks broken while the wheel does what the profile says. Switch profiles in the app and try again. On releases **before 0.30.0** custom colours never displayed at all, which looks identical: upgrade first |
+| The light strip stays dark, but every setting saves fine | Check which **onboard profile** is active. The wheel stores five, and a profile can keep the strip off entirely; LED writes still report success on such a profile, so the driver looks broken while the wheel does what the profile says. Switch profiles in the app and try again. Custom colours need 0.30.0 or newer, and the symptom is identical, so update first |
 | G923: settings missing from the app (LIGHTSYNC, curves, profile slots, mode toggle) | Not a fault: the apps hide what a wheel does not have, and those are direct-drive features. The G923's four settings, desktop profiles and the tests are all there. See [[G923]] |
 | TrueForce stops working in Assetto Corsa EVO after a game update | A stale Proton prefix, not the driver. Delete the `input*` files and `video.videosettings` under `<prefix>/drive_c/users/steamuser/Saved Games/ACE/` and start the game again; the game rebuilds them. Deleting the whole prefix also works but loses your lap times and settings. Windows users report the same thing after the same update. Found by [simonr2k4](https://github.com/simonr2k4) |
-| RS50 Xbox edition: no input device at all | The wheel is stuck in console mode (`046d:c275`), where it speaks the console's own protocol and has no HID++ interface to bind. Install `usb_modeswitch` and replug; from **0.38.0** the switch to `046d:c276` is automatic on every plug-in. By hand, or on a system without systemd: `sudo logi-wheel-modeswitch`. Confirmed on hardware by [kangaro0](https://github.com/kangaro0) |
-| G923 Xbox edition: no input device at all | The wheel is stuck in console mode (`046d:c26d`). Install `usb_modeswitch` and replug. If you installed from a checkout **before 0.26.0**, the mode-switch helper was never installed and the switch silently did nothing: `git pull && sudo ./tools/setup.sh`, which now reports the helper on its own line. If it still never switches to `c26e`, the out-of-tree `xone` driver may be claiming it first |
+| RS50 Xbox edition: no input device at all | The wheel is in console mode (`046d:c275`), where it speaks the console's own protocol and has no HID++ interface to bind. Requires 0.38.0 or newer. Install `usb_modeswitch` and replug; the switch to `046d:c276` is automatic on every plug-in. By hand, or on a system without systemd: `sudo logi-wheel-modeswitch` |
+| G923 Xbox edition: no input device at all | The wheel is in console mode (`046d:c26d`), where it speaks the console's own protocol and has no HID++ interface to bind. Install `usb_modeswitch` and replug; the switch to `046d:c26e` is automatic on every plug-in. By hand, or on a system without systemd: `sudo logi-wheel-modeswitch`. `doctor` reports the rule and the helper on their own lines. If it never switches, the out-of-tree `xone` driver may be claiming the wheel first |
 
 (`$H` above is the wheel's sysfs directory:
 `H=$(ls -d /sys/class/hidraw/*/device/wheel_range | head -1 | xargs dirname)`.
@@ -118,7 +106,7 @@ the [[Sysfs API Reference]].)
 
 ## Reporting a bug
 
-**Since 0.30.0 there is one command that collects everything:**
+**One command collects everything:**
 
 ```bash
 logi-wheel --report

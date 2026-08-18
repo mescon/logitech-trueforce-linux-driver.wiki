@@ -28,7 +28,7 @@ when the engine is off. The rev LEDs fill with RPM (on the RS50 using your
 active LIGHTSYNC slot's colors, drawn center-out; on a real G PRO rim the
 onboard profile owns the colors). On a G923 the helper drives the
 five LED pairs of the strip directly (they are also standard Linux LEDs,
-see [[G923]]). On the Xbox edition that is new in 0.34.0 and has not yet been
+see [[G923]]). On the Xbox edition the LED path is implemented but not yet
 confirmed in a game.
 
 ## Supported games
@@ -48,9 +48,10 @@ from the packets themselves; every port can be changed. It also accepts a
 small relay protocol (port 20780) for the sims that publish telemetry into
 Windows shared memory instead of broadcasting it: iRacing, RaceRoom, Assetto
 Corsa, Competizione, EVO, rFactor 2 and Le Mans Ultimate. Those need
-`logi-tf-relay` running inside the game's Proton prefix to feed it. Since
-0.29.0 the relay is written and attached to each release as a download; see
-[[Simulated TrueForce Internals]] and `docs/SHARED_MEMORY_RELAY.md`.
+`logi-tf-relay` running inside the game's Proton prefix to feed it; it is
+attached to each release as a download, and `logi-launch` stages it into the
+prefix for you. See [[Simulated TrueForce Internals]] and
+`docs/SHARED_MEMORY_RELAY.md`.
 
 Euro Truck Simulator 2 and American Truck Simulator are a third case: they
 publish through a plugin interface, so a native Linux plugin
@@ -139,7 +140,7 @@ before you have been told to hold the rim.
 - **Both readers of the relay port get the telemetry.** A unicast datagram
   goes to exactly one socket whatever options the listeners set, so
   `logi-tf-sim` and `logi-rpm-bridge` cannot both read port 20780 directly.
-  They no longer have to: whichever has the port forwards every datagram to
+  They do not have to: whichever has the port forwards every datagram to
   the fan-out ports behind it (20782 to 20784), and whichever arrives second
   reads one of those. It also takes 20780 back if the first one exits, so
   the survivor keeps receiving telemetry sent where every producer sends it.
