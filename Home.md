@@ -78,14 +78,15 @@ lsusb | grep -i 046d
 
 | Product id | Wheel | Notes |
 |---|---|---|
-| `c276` | RS50 | The development hardware; everything is verified on it. |
+| `c275`, `c276` | RS50 (both editions) | The development hardware; everything is verified on it. The Xbox edition plugs in as `c275` and is switched to `c276` automatically, which needs `usb_modeswitch` installed. |
 | `c272` | RS50 in compatibility mode, **or** a G PRO (Xbox/PC) | The two share this id. Logi Wheel names which one it found. |
 | `c268` | G PRO Racing Wheel (PS/PC) | Same code path as the RS50. |
 | `c266`, `c267` | G923 PlayStation edition | No other Linux driver gives this wheel force feedback at all. See [[G923]]. |
 | `c26d`, `c26e` | G923 Xbox edition | Needs `usb_modeswitch` installed. See [[G923]]. |
 
-A wheel that plugs in as `c267` or `c26d` is switched to its PC mode
+A wheel that plugs in as `c267`, `c26d` or `c275` is switched to its PC mode
 automatically, so a different id after plugging in is expected, not a fault.
+On a system without systemd, `sudo logi-wheel-modeswitch` does it by hand.
 
 > If nothing above matches, this driver is not for your wheel. The **G920** is
 > already served by the in-tree `hid-logitech-hidpp` driver, and the older

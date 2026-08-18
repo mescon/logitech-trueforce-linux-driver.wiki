@@ -14,7 +14,10 @@ with the in-tree kernel driver; this project does not touch them.
 G923 owners: the install below is the same, nothing extra to do. The Xbox
 edition additionally wants the `usb_modeswitch` package (the distro packages
 recommend it) so the wheel can leave its console-only boot mode; details on
-the [[G923]] page.
+the [[G923]] page. The **RS50 Xbox edition** wants the same package for the
+same reason: it boots as `046d:c275` speaking the console's protocol, and is
+switched to `046d:c276` on every plug-in, after which it is an ordinary RS50
+to everything here.
 
 ## Renamed in 0.20.0: logi-dd is now logi-wheel
 
