@@ -56,7 +56,7 @@ stack and adds a menu entry:
 | Fedora, Nobara | `sudo dnf copr enable mescon/logitech-trueforce && sudo dnf install akmod-logitech-trueforce logi-wheel-gui` |
 | openSUSE | OBS repo `home:mescon`, then `sudo zypper install logi-wheel-gui` |
 | Bazzite, Silverblue, Kinoite | atomic; see [the atomic section below](#atomic--immutable-distros-bazzite-silverblue-kinoite) |
-| SteamOS (Steam Deck) | read-only and replaced on update; see [the SteamOS section below](#steamos-steam-deck-untested) |
+| SteamOS (Steam Deck) | read-only and replaced on update; see [the SteamOS section below](#steamos-steam-deck) |
 | Others | build from source (in the manual section below) |
 
 ### That is it: open the app
@@ -275,11 +275,11 @@ Notes:
   toolbox first (`sudo dnf copr enable ublue-os/akmods`), then run the same
   steps.
 
-### SteamOS (Steam Deck), untested
+### SteamOS (Steam Deck)
 
-**Nobody has confirmed this yet.** The steps below follow from how SteamOS
-is built rather than from a working install, and the parts nobody here can
-check are marked. If you try it, say what happened in
+**Partly confirmed.** The kernel headers, `dkms` and `gcc` are all present on
+a current Deck, so the driver can be built there; what nobody has reported
+yet is a wheel working end to end. If you try it, say what happened in
 [issue #68](https://github.com/mescon/logitech-trueforce-linux-driver/issues/68);
 that is what turns this section into a supported path.
 
@@ -312,21 +312,18 @@ including trusting the signing key, then:
 sudo pacman -Sy logi-wheel-gui logitech-trueforce-dkms
 ```
 
-**The part that needs checking.** The driver is a DKMS module, so it needs
-`dkms`, a compiler and the headers for the running kernel. Whether SteamOS
-provides headers for its own `linux-neptune` kernel, and under what name, is
-the open question:
+**The kernel headers.** The driver is a DKMS module, so it needs the headers
+for the running kernel. SteamOS does ship them, one package per kernel
+series, and it already has `dkms` and `gcc` (confirmed on SteamOS
+3.8.1x, kernel 6.16.12-valve24.5, in issue #68). The series number is in
+`uname -r`, so let the shell work the name out rather than guessing it:
 
 ```bash
-uname -r
-pacman -Ss linux-neptune | grep -i header
-pacman -Q dkms gcc 2>&1
+sudo pacman -S "linux-neptune-$(uname -r | sed -n 's/.*neptune-\([0-9]*\).*/\1/p')-headers"
 ```
 
-If a matching headers package exists, install it and the DKMS build should
-complete like on any Arch system. If it does not, the module cannot be built
-on the Deck at all, and the honest answer today is to run one of the atomic
-Fedora images (Bazzite) instead, which is covered above and verified.
+If that name comes out empty, `pacman -Ss linux-neptune | grep -i header`
+lists them all and `uname -r` says which series you are on.
 
 Check what you got:
 
