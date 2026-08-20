@@ -277,9 +277,9 @@ Notes:
 
 ### SteamOS (Steam Deck)
 
-**Partly confirmed.** The kernel headers, `dkms` and `gcc` are all present on
-a current Deck, so the driver can be built there; what nobody has reported
-yet is a wheel working end to end. If you try it, say what happened in
+**Confirmed on a Deck.** The driver builds and loads, and the apps run:
+a G923 was bound and configurable this way. What nobody has reported yet is
+force feedback in an actual game on one. If you try it, say what happened in
 [issue #68](https://github.com/mescon/logitech-trueforce-linux-driver/issues/68);
 that is what turns this section into a supported path.
 
@@ -330,6 +330,11 @@ Check what you got:
 ```bash
 modinfo hid-logitech-dd | head -3
 ```
+
+The window needs **0.38.2 or newer**. Before that it was built against a
+glibc newer than SteamOS ships and would not start at all, with
+`libm.so.6: version 'GLIBC_2.43' not found`. The terminal app was never
+affected.
 
 **After every SteamOS update, repeat the install.** Keep the commands in a
 script under `/home`, which survives; anything under `/usr` does not.
