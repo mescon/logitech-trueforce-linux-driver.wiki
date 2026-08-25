@@ -84,6 +84,7 @@ Setup page edits it for you):
 | Key | Meaning | Default |
 |---|---|---|
 | `enabled` | master switch | on |
+| `follow_game_gain` | scale the haptics by the running game's own force-feedback strength, so its slider governs these too; a game at zero is silent | on |
 | `intensity` | master intensity, 0-100 | 30 |
 | `pitch` | felt rev rate, 10-200 percent. 100 puts the fundamental at the crank rate (rpm/60 Hz); lower feels like a slower, heavier engine | 35 |
 | `cylinders` | cylinder count, used to derive the firing rate the note is built from | 4 |
@@ -93,6 +94,14 @@ Setup page edits it for you):
 | `port.codemasters` (also serves F1 and EA Sports WRC), `port.pcars`, `port.beamng`, `port.relay` | the ports it listens on | 20777 / 5606 / 4444 / 20780 |
 | `game.<id>.enabled`, `game.<id>.intensity` | per-game override, applied on top of the master | on / 100 |
 | `g923.ffb_invert` | G923 only: sign of the mirrored force-feedback value in the stream (hardware-calibrated; leave alone unless forces and haptics visibly disagree) | 1 |
+
+**The game's own slider counts too.** A game's force-feedback strength
+reaches the wheel as a standard gain, and the helper scales itself by it,
+so turning force feedback down in a game turns the engine note down with
+it and zero means silence. That matters most in titles with no TrueForce
+of their own, where the game's own TrueForce setting does nothing here:
+its force-feedback slider is the one that reaches this. `follow_game_gain=0`
+restores the older behaviour, where only the settings below applied.
 
 **Intensity** is master x per-game, so you can set a global comfort level and
 trim individual games. **Pitch** is the one to play with if the engine feel
