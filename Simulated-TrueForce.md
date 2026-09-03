@@ -93,6 +93,8 @@ Setup page edits it for you):
 | `wheel` | which attached wheel to drive: `auto`, `dd` (RS50 or G PRO) or `g923`. `rs50`, `gpro` and `923` are accepted too | auto |
 | `port.codemasters` (also serves F1 and EA Sports WRC), `port.pcars`, `port.beamng`, `port.relay` | the ports it listens on | 20777 / 5606 / 4444 / 20780 |
 | `game.<id>.enabled`, `game.<id>.intensity` | per-game override, applied on top of the master | on / 100 |
+| `screen` | RS50 and G PRO: show the car on the base's screen while a session runs, from the same telemetry as the rev lights | off |
+| `screen.template` | what the screen shows: a `wheel_oled` frame with `{gear}`, `{speed}`, `{speed_mph}`, `{rpm}`, `{rpm_pct}`, `{throttle_pct}` and `{brake_pct}` filled in from the game. Both apps' screen editor writes this for you | `G|{gear}|{speed}` |
 | `g923.ffb_invert` | G923 only: sign of the mirrored force-feedback value in the stream (hardware-calibrated; leave alone unless forces and haptics visibly disagree) | 1 |
 
 **The game's own slider counts too.** A game's force-feedback strength
@@ -116,6 +118,15 @@ the file by hand.
 
 For a one-off run without changing your configuration, `LOGI_TF_SIM_WHEEL`
 takes the same values and wins over the file.
+
+**The screen as a dashboard.** On an RS50 or G PRO, `screen=1` puts the
+car on the base's small display for as long as a session runs: gear and
+speed by default, or whatever `screen.template` says, and the screen goes
+back to the wheel's own menu when the session ends. The easiest way to
+set it is the screen editor in either app (LIGHTSYNC page, "Choose what
+to show...", then "Use during games"), which writes both keys. It works
+in the lights-only mode too: an intensity of zero gives rev lights and a
+dashboard with no haptics at all. The G923 has no screen.
 
 ## Trying it without a game
 

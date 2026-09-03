@@ -62,6 +62,22 @@ Highlights:
   script can `echo` one into `wheel_rev_level`, and a deliberate LED test
   asking for one specific pattern still lands, through a path that validates
   the value and gates on wheel mode exactly as a normal write does.
+- **The screen** (RS50 and G PRO): the small display on the base can show
+  something other than the wheel's own menu. On the LIGHTSYNC page, the
+  Screen card says what it is showing now, and "Choose what to show..."
+  opens a preview and a list of ready-made screens: gear and speed, a big
+  speed, a rev bar, a rev bar with gear and speed, a four-row race board, a
+  throttle and brake readout, throttle and brake gauges, two static
+  messages and blank. Picking one fills the preview, with sample values
+  where a field comes from the game. **Show now** puts it on the screen,
+  **Use during games** makes it the dashboard the simulated-TrueForce helper
+  shows while a game runs (see [[Simulated TrueForce]]), and **Give the
+  wheel its menu back** does that. The design behind any preset is open for
+  changes: a layout by name, one box per field with what fits beside it, and
+  the placeholders `{gear}`, `{speed}`, `{speed_mph}`, `{rpm}`, `{rpm_pct}`,
+  `{throttle_pct}` and `{brake_pct}` fill a field from the game. A field
+  wider than its layout allows is refused with a reason before anything is
+  sent. The G923 has no screen, so the card does not appear for it.
 - **Info / Testing**, the page the app opens on: the wheel's name, serial and
   firmware in one copyable block, a live input tester (rotating wheel
   diagram, button and pedal readouts, so you can answer "does this button
@@ -209,6 +225,17 @@ switches between the strip and the palette, Enter paints the selected LED,
 directions), `x` opens hex entry, and `w` writes the strip to the wheel:
 
 ![logi-wheel LED color picker](images/tui-colorpicker.png)
+
+### The screen
+
+On an RS50 or G PRO, Enter on the Screen row of the LIGHTSYNC view opens
+the screen editor: a preview of the base's display beside a list of
+ready-made screens. Up and Down pick one and the preview follows; Enter
+shows it on the screen now, `g` makes it the simulated-TrueForce
+dashboard for games, `x` hands the screen back to the wheel's own menu,
+and Tab opens the design behind the preset for changes (Left and Right
+pick a layout, Up and Down move between its fields, typing fills them).
+The same placeholders as the window's editor fill a field from the game.
 
 ### Info / Testing
 

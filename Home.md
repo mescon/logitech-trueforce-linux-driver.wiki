@@ -6,8 +6,8 @@ A Linux kernel driver and userspace tools for three Logitech racing wheels:
 the direct-drive **RS50** and **G PRO Racing Wheel**, and the gear-driven
 **G923** (both editions). It brings force feedback, TrueForce haptics (built in
 where a game supports it, and a simulated version built from a game's live
-data for titles without it), a live RPM rev-light display, LIGHTSYNC LED
-control, and G HUB-equivalent wheel settings to Linux, including in
+data for titles without it), a live RPM rev-light display, the base's
+screen as a dashboard, LIGHTSYNC LED control, and G HUB-equivalent wheel settings to Linux, including in
 Proton/Wine games, all managed from a desktop app (**logi-wheel-gui**) or a
 terminal one (**logi-wheel**). Several wheels plugged in at once are each
 managed separately.
@@ -113,6 +113,7 @@ expected to work · 🟡 needs a tester
 | RS Shifter & Handbrake (shift, digital + analog handbrake) | ✅ | 🟢 |
 | LIGHTSYNC RGB LEDs (slots, colors, direction; edits apply live) | ✅ (faceplate strip) | 🟡 (rev lights) |
 | RPM rev-light display (level fill, center-out) | ✅ | 🟡 |
+| The base's screen: presets, your own text, a dashboard fed by the game | ✅ (RS50, G PRO) | no screen |
 | Simulated TrueForce from a game's live data (`logi-tf-sim`) | ✅ (sweep-verified) | 🟢 |
 | Centre calibration, mode / profile switching, computer-side profiles | ✅ | 🟢 |
 

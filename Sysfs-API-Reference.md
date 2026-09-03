@@ -336,6 +336,35 @@ brake's own axis goes silent.
 
 ## Identity
 
+## The screen (RS50 and G PRO)
+
+The base's small display is the wheel's Dynamic OLED, feature `0x8130`.
+Both attributes read `unsupported` on the G923.
+
+| Attribute | Access | Values | Notes |
+|---|---|---|---|
+| `wheel_oled` | RW | `<layout>\|<field>\|...` or `off` | puts a frame on the screen, or hands it back to the wheel's own menu. The layout is a letter `A` to `J`; the fields follow in write order. Text wider than its field is refused (`EMSGSIZE`) rather than cut; number fields take 0 to 255 |
+| `wheel_oled_layouts` | RO | one line per layout | index, letter, field kinds in write order, then the text widths |
+
+```bash
+echo 'G|3|142' > wheel_oled                       # a big 3 with 142 beside it
+echo 'J|Lap 12|1:42.7|Best|1:41.9' > wheel_oled   # four centred rows
+echo 'C|191' > wheel_oled                         # a gauge three quarters full
+echo off > wheel_oled
+```
+
+The panel does not hold a frame on its own, so the driver resends the
+current one every 50 ms for as long as it is up; reading back gives the
+last write, or `off`. Two of the renderer's rules are worth knowing: a
+value on a wide large row (H's lower row, I's large rows) draws its first
+character pinned left and the rest right-aligned, so `112%` shows as `1`
+and `12%` with a gap, and a leading space gives a clean right-aligned
+value instead; and layout E's fields are written in a different order than
+they are drawn. The full layout table, and the protocol, are in the
+repository's `docs/SYSFS_API.md` and `docs/PROTOCOL_SPECIFICATION.md`
+section 12.3. Both apps have an editor with presets so nobody has to
+write these frames by hand; see [[Configuring the Wheel]].
+
 ### wheel_serial (RO)
 
 The wheel's 12-character serial, read from HID++ DeviceInfo at init; matches
