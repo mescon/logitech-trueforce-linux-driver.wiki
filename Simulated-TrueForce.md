@@ -53,6 +53,14 @@ attached to each release as a download, and `logi-launch` stages it into the
 prefix for you. See [[Simulated TrueForce Internals]] and
 `docs/SHARED_MEMORY_RELAY.md`.
 
+Two of those, Competizione and EVO, have TrueForce of their own that
+reaches a direct-drive wheel through the shim. On an RS50 or G PRO the
+helper never synthesises haptics for them, whatever the strength says,
+since that would double the real thing; it runs beside the game for the
+rev lights and the screen only, fed by the relay, which is what puts rev
+lights and a dashboard into ACC on those wheels. On a G923, which cannot
+receive the game's own TrueForce, the simulated kind is the whole recipe.
+
 Euro Truck Simulator 2 and American Truck Simulator are a third case: they
 publish through a plugin interface, so a native Linux plugin
 (`liblogi_tf_scs.so`, also a release download) forwards their telemetry. No
