@@ -170,11 +170,12 @@ you; the steps below are the by-hand fallback. For each game, in Steam:
    ```
    Required: Logitech's TrueForce files only find the wheel when this is set.
    (RS50 / G PRO only. Never set this on a G923: it kills that wheel's force
-   feedback.) **Only with this project's proxy in front of Logitech's
-   library**, which the app's Setup page installs with the shim (by hand,
-   `tools/install-tf-shim.sh --proxy`). With the stock library alone the
-   game's steering and force feedback stop the moment you are on track,
-   and `logi-launch` refuses to set this in that state.
+   feedback.) **Only with something answering the SDK's rotation
+   question**: `logi-launch` stages a proxy that does, and by hand
+   `tools/install-tf-shim.sh --proxy` puts one in front of Logitech's
+   library. With the stock library alone the game's steering and force
+   feedback stop the moment you are on track, and `logi-launch` refuses
+   to set this in that state.
 2. Properties, **Controller**: set **Disable Steam Input** for this game, so
    the game sees the wheel directly instead of a virtual gamepad.
 
