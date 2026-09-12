@@ -129,8 +129,10 @@ matters because the driver logs it at probe.
 If you would rather assemble it yourself, an issue needs:
 
 - your kernel version and distribution,
-- the driver and app versions: all four binaries answer `--version`, and
-  `./tools/setup.sh doctor` prints driver and app versions together,
+- the driver and app versions: all four binaries answer `--version` with
+  the build stamp in parentheses, the same stamp `dmesg` shows for the
+  module; `./tools/setup.sh doctor` prints them together and fails when an
+  app and the module were not built from the same source,
 - `dmesg | grep -iE 'rs50|g pro|g923'` output,
 - `cat "$H/wheel_firmware"` output (RS50 / G PRO); firmware-dependent
   behavior (feature index drift, settings quirks) is tracked against it.

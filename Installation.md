@@ -216,6 +216,16 @@ whose packaged rustc is older, install the toolchain with
 [rustup](https://rustup.rs) first. The prebuilt packages do not need Rust at
 all. See [[Building and Contributing]] for details.
 
+`setup.sh` stops before touching anything when `cargo` is missing, and fails
+when the apps do not build: an app left over from an older build next to a
+new module is a fault, not an install, and it can look exactly like a driver
+bug. `sudo ./tools/setup.sh --without-apps` installs the module alone when
+that is what you mean. Every app and the module carry the same build stamp
+(`logi-tf-sim --version` prints it in parentheses, `dmesg` shows the
+module's), and `doctor` fails when they were not built from the same source.
+`tools/dkms-update.sh` rebuilds the apps after the module for the same
+reason, unless given `--module-only`.
+
 > **Safety**: this is a direct-drive wheel producing up to 8 Nm. Keep hands
 > clear (or hold the rim) whenever the driver loads, the wheel replugs, or
 > profiles switch; it can rotate under power.
