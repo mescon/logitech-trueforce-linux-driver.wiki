@@ -67,6 +67,15 @@ See [[libtrueforce]] for the API and the LGPL boundary.
 - **libtrueforce**: the programs under `userspace/libtrueforce/tests/`
   (`discover`, `kf`, `sine`, ...) exercise each surface against a live
   wheel. They move a strong wheel; hold the rim.
+- **Fuzzing**: `userspace/logi-wheel/fuzz` holds a cargo-fuzz target for
+  every parser that reads bytes from outside (the relay datagram, the PID
+  reports logi-ffb receives, and each UDP telemetry decoder). It is not a
+  workspace member; it needs a nightly toolchain and `cargo install
+  cargo-fuzz`, then from that directory `cargo fuzz run relay_decode`
+  (`cargo fuzz list` names the rest). Without nightly on the machine, a
+  container does it: mount the repository root, since logi-tf-sim's build
+  script also builds `userspace/libtrueforce`. A plain `cargo check` in
+  that directory works on stable and keeps the targets compiling.
 
 ## Contributing
 
