@@ -91,6 +91,17 @@ pages before touching wire formats. One safety rule from the protocol work:
 use GET (read-only) functions when probing unknown HID++ features; never
 blindly SET uncharacterized features.
 
+Every change reaches `master` through a pull request, the maintainer's
+included; the branch refuses direct commits and merges a pull request only
+when the required CI checks pass. Commits carry a `Signed-off-by:` line
+(`git commit -s`, the Developer Certificate of Origin), a change that adds
+functionality carries its tests, and the coding standards are checkpatch
+for the C and clippy with warnings as errors for the Rust. The full list is
+in the repository's
+[CONTRIBUTING.md](https://github.com/mescon/logitech-trueforce-linux-driver/blob/master/CONTRIBUTING.md);
+how the project is run is in
+[GOVERNANCE.md](https://github.com/mescon/logitech-trueforce-linux-driver/blob/master/GOVERNANCE.md).
+
 ### Hardware reports
 
 Testing on hardware the project cannot reach moves the support matrix:
