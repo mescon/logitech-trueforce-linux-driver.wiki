@@ -291,7 +291,7 @@ data. Notes for the starred and blocked rows are below the table.
 | 🟢 EA F1 (F1 22-25) | Proton | Automatic | No | Available | Turn on the game's UDP telemetry (port 20777), then enable Simulated TrueForce for the F1 series in the app's Setup |
 | 🟢 Richard Burns Rally | Proton | Automatic | No | Possible later | Just drive; force feedback works out of the box. A telemetry plugin could feed Simulated TrueForce |
 | 🟢 Wreckfest | Proton | Automatic | No | No | Just drive; force feedback works out of the box. Turn off Steam Input |
-| ❓ Assetto Corsa Rally (early access) | Proton | Automatic | No | Unknown | Just drive; force feedback works out of the box |
+| 🟡 Assetto Corsa Rally (early access) | Proton | TrueForce shim | Yes | Expected | Install the shim once (Setup page); launch options `logi-launch %command%`; Steam Input off. Same route as Assetto Corsa EVO. Confirmed on a G923 Xbox edition (#83); a direct-drive wheel on this route is not yet reported (#105). No telemetry yet, so nothing for the lights
 | 🟢 Euro Truck Simulator 2 | Native | Automatic | No | Unlikely | Native Linux build; force feedback works out of the box |
 | 🟢 American Truck Simulator | Native | Automatic | No | Unlikely | Native Linux build; force feedback works out of the box |
 | ❓ KartKraft | Proton | Automatic | No | Possible later | Just drive; force feedback works out of the box |
