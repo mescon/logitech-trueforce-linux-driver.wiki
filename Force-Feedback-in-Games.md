@@ -285,13 +285,13 @@ data. Notes for the starred and blocked rows are below the table.
 | 🟢 iRacing | Proton | DirectInput | No | Unlikely | `logi-launch %command%` (it runs the logi-ffb proxy and the telemetry relay for you); turn off Steam Input |
 | 🟢 RaceRoom | Proton | DirectInput | No | Unlikely | `logi-launch %command%` (it runs the logi-ffb proxy and the telemetry relay for you); turn off Steam Input |
 | 🟢 BeamNG.drive | Proton | Automatic | Maybe* | Available | Enable OutGauge telemetry to 127.0.0.1:4444, then turn on Simulated TrueForce for BeamNG in the app's Setup. Turn off Steam Input |
-| 🟢 DiRT Rally 2.0 | Proton | Automatic | Claimed* | Yes | Turn on the game's telemetry (port 20777); run Simulated TrueForce. Turn off Steam Input |
+| 🟢 DiRT Rally 2.0 | Proton | Automatic | Claimed* | Yes | Turn on the game's telemetry, off by default: in `hardware_settings_config.xml` set `<udp enabled="true" ...>` (port 20777 as shipped); run Simulated TrueForce; turn off Steam Input. Force feedback under Proton depends on Wine's joystick path presenting the wheel, which some Proton builds do not for a G PRO (#105); the `logi-ffb` proxy route is under test there |
 | 🟢 DiRT 4 | Proton | Automatic | No | Yes | Turn on the game's telemetry (Codemasters format); run Simulated TrueForce |
 | 🟢 EA Sports WRC | Proton | Automatic | No | Available | Turn on the game's telemetry output (port 20777), then enable Simulated TrueForce for EA WRC in the app's Setup |
 | 🟢 EA F1 (F1 22-25) | Proton | Automatic | No | Available | Turn on the game's UDP telemetry (port 20777), then enable Simulated TrueForce for the F1 series in the app's Setup |
 | 🟢 Richard Burns Rally | Proton | Automatic | No | Possible later | Just drive; force feedback works out of the box. A telemetry plugin could feed Simulated TrueForce |
 | 🟢 Wreckfest | Proton | Automatic | No | No | Just drive; force feedback works out of the box. Turn off Steam Input |
-| 🟡 Assetto Corsa Rally (early access) | Proton | Automatic | Yes | Not needed | Install Logitech's TrueForce files; launch with `logi-launch %command%`; turn off Steam Input. Same route as Assetto Corsa EVO: confirmed on a G923 Xbox edition (#83), not yet reported on a direct-drive wheel (#105) |
+| 🟡 Assetto Corsa Rally (early access) | Proton | Automatic | Yes | Not needed | Install Logitech's TrueForce files; launch with `logi-launch %command%`; turn off Steam Input. Same route as Assetto Corsa EVO: confirmed on a G923 Xbox edition (#83), not yet reported on a direct-drive wheel (#105). On a G PRO a USB capture showed Logitech's library loading and sending the wheel nothing: the route is in place, the game does not drive it (#105) |
 | 🟢 Euro Truck Simulator 2 | Native | Automatic | No | Unlikely | Native Linux build; force feedback works out of the box |
 | 🟢 American Truck Simulator | Native | Automatic | No | Unlikely | Native Linux build; force feedback works out of the box |
 | ❓ KartKraft | Proton | Automatic | No | Possible later | Just drive; force feedback works out of the box |
