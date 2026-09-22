@@ -76,7 +76,7 @@ to capture it and help get it added.
    master switch, helper start/stop, and a per-game list with individual
    enables and intensities.
 2. Switch on the game's own telemetry setting. Examples:
-   - **DiRT Rally 2.0**: `hardware_settings_config.xml`, set `<udp enabled="true" ...>`
+   - **DiRT Rally 2.0**: `hardware_settings_config.xml`, set `<udp enabled="true" extradata="3" ...>` (`extradata="3"` is required, the default 0 is too short to synthesise from)
      (the stock port 20777 is the default here too).
    - **Automobilista 2 / Project CARS 2**: System settings, UDP frequency to
      a nonzero value, protocol "Project CARS 2".
