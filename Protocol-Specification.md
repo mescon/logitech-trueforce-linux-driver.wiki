@@ -1,18 +1,21 @@
 # Protocol Specification
 
-The USB / HID++ protocol of the Logitech direct-drive wheel family,
-reverse-engineered from USB captures of G HUB on Windows and verified
-against live hardware. This page covers device identification, the USB
-interface layout, input reports, and the HID++ configuration protocol. The
-other transports have their own pages:
+The USB / HID++ protocol of the Logitech direct-drive wheel family. HID++
+is Logitech's configuration protocol over USB. The protocol was
+reverse-engineered from USB captures of G HUB on Windows, and verified
+against live hardware. G HUB is Logitech's Windows configuration app. This
+page covers device identification, the USB interface layout, input reports,
+and the HID++ configuration protocol. The other transports have their own
+pages:
 
 - [[Protocol Force Feedback]]: the dedicated force endpoint and the driver's
   effect engine.
 - [[Protocol LIGHTSYNC]]: the LED feature pair (0x807A / 0x807B).
 - [[TrueForce Protocol]]: the audio-haptic stream on interface 2.
+  (TrueForce is Logitech's high-rate haptic channel.)
 
-Most of this applies to both the RS50 and the G Pro Racing Wheel;
-differences are called out inline.
+Most of this applies to both the RS50 and the G Pro Racing Wheel.
+Differences are called out inline.
 
 ## 1. Device identification
 
@@ -24,14 +27,15 @@ differences are called out inline.
 | Max packet size | 64 bytes | 64 bytes |
 
 The RS50 can also re-enumerate as `046d:c272` ("G PRO compatibility mode",
-via its OLED menu) while keeping its own product string, which is how the
-driver tells the two apart on that PID. The G Pro exposes additional HID++
-sub-devices (0x01, 0x02, 0x05 over the shared interface 1); the RS50
-answers the same sub-device indices (see section 4).
+selected in its OLED menu). It keeps its own product string when it does.
+That is how the driver tells the two apart on that PID (USB product ID).
+The G Pro exposes additional HID++ sub-devices (0x01, 0x02, 0x05 over the
+shared interface 1). The RS50 answers the same sub-device indices (see
+section 4).
 
 ## 2. USB interface structure
 
-Three HID interfaces:
+The wheel has three HID (USB human interface device) interfaces:
 
 | Interface | Endpoints | Report size | Purpose |
 |---|---|---|---|
@@ -44,7 +48,7 @@ HID++ protocol.
 
 ## 3. Joystick input reports (endpoint 0x81)
 
-30-byte report:
+Each report is 30 bytes:
 
 ```
 Offset  Size  Type    Description
@@ -66,8 +70,9 @@ paddle, 2 = LT, 3 = RT, 4 = View, 5 = Menu, 6 = LB, 7 = RB. Byte 3 bit 7 =
 the G (logo) button. The user-facing index table is in [[Button Reference]].
 
 The D-pad nibble is a **standard HID hat switch** (usage `0x39`, logical
-0-7, 45° steps clockwise from Up; 8-15 = released), decoded natively by the
-kernel to `ABS_HAT0X`/`ABS_HAT0Y`; the driver does no custom D-pad decoding.
+0-7, 45° steps clockwise from Up; 8-15 = released). The kernel decodes it
+natively to `ABS_HAT0X`/`ABS_HAT0Y`. The driver does no custom D-pad
+decoding.
 
 Wheel position: `0x0000` full left, `0x8000` centre, `0xFFFF` full right
 (resolution depends on the configured rotation range). Pedals: `0x0000`
@@ -75,9 +80,9 @@ released to `0xFFFF` fully pressed.
 
 ## 4. HID++ protocol (interface 1)
 
-The wheels speak the HID++ 2.0-family protocol (protocol number 4).
-Commands are sent via USB control transfer (SET_REPORT) to endpoint 0;
-responses arrive via interrupt IN on `0x82`.
+The wheels speak the HID++ 2.0-family protocol (protocol number 4). The
+host sends commands via USB control transfer (SET_REPORT) to endpoint 0.
+Responses arrive via interrupt IN on `0x82`.
 
 ### Message formats
 
@@ -91,7 +96,7 @@ responses arrive via interrupt IN on `0x82`.
 
 - G Hub sends **short (0x10)** reports for all commands.
 - The wheel base **always responds with very-long (0x12)** reports,
-  regardless of the request type. This is officially specified: the HID
+  regardless of the request type. This is officially specified. The HID
   vendor-collection usage's capability bitmask advertises very-long
   support, so a driver can detect it from the report descriptor.
 - **Exception**: sub-device responses (device index 0x01/0x02/0x05) arrive
@@ -99,18 +104,19 @@ responses arrive via interrupt IN on `0x82`.
 
 ### SW ID
 
-The low nibble of the function byte correlates requests with responses; the
-firmware echoes it. SW_ID 0 is reserved for broadcasts, which is exactly how
+The low nibble of the function byte correlates requests with responses. The
+firmware echoes it. SW_ID 0 is reserved for broadcasts. That is exactly how
 the wheel's unsolicited events arrive (settings broadcasts, profile and
-rotation events). The Linux driver uses SW_ID `0x0a`; it must not use `0x01`
-because the pedal sub-device's MCU silently drops that sw-id.
+rotation events). The Linux driver uses SW_ID `0x0a`. It must not use
+`0x01`, because the pedal sub-device's MCU (microcontroller) silently drops
+that sw-id.
 
 ### Feature table (wheel base, device index 0xFF)
 
-Feature indices are discovered at runtime (IRoot `getFeatureIndex`, or
-IFeatureSet enumeration); typical RS50-native indices shown. The real
-G PRO's catalog holds the same feature IDs at shifted indices, which dynamic
-discovery absorbs.
+The driver discovers feature indices at runtime (IRoot `getFeatureIndex`,
+or IFeatureSet enumeration). The table shows typical RS50-native indices.
+The real G PRO's catalog holds the same feature IDs at shifted indices.
+Dynamic discovery absorbs the shift.
 
 | Index | Feature ID | Name | Purpose |
 |-------|------------|------|---------|
@@ -136,7 +142,7 @@ discovery absorbs.
 
 ### Setting commands
 
-GET semantics are mostly `fn=0` capabilities, `fn=1` current value; the SET
+GET semantics are mostly `fn=0` capabilities, `fn=1` current value. The SET
 function varies **per feature** (do not assume `fn=2`):
 
 | Feature | Page | SET fn | Value encoding |
@@ -151,9 +157,9 @@ function varies **per feature** (do not assume `fn=2`):
 | Profile / mode | 0x8137 | 2 | `[profile, 0, 0]`; fn=1 GET returns `[profile, mode]`, fn=3 `[slot]` returns the slot's name, fn=4 renames a slot |
 | Centre calibration | 0x812C (sub-device 0x05) | **3** | absolute encoder position u16 BE; G Hub's calibrate is fn=1 GET position then fn=3 SET |
 
-Mode differences: Sensitivity is desktop-only, Brake Force onboard-only
-(with capture evidence that compat firmware also accepts it in desktop),
-full LIGHTSYNC color control is desktop-only.
+Mode differences: Sensitivity is desktop-only. Brake Force is onboard-only
+(with capture evidence that compat firmware also accepts it in desktop).
+Full LIGHTSYNC color control is desktop-only.
 
 ### AxisResponseCurve (0x80A4)
 
@@ -164,12 +170,17 @@ A per-axis 64-point curve store, used on three axis groups:
 - **Pedals**: sub-device 0x02, axes 0/1/2 = throttle/brake/clutch.
 - **Analog handbrake**: base, axis 4 (HID usage 0x32, evdev `ABS_Z`).
 
-An upload is `fn3 [axis]` (open), 22 `fn4` chunks of up to 3 `(in,out)`
-u16-BE pairs (64 monotonic points from `(0,0)` to `(0xFFFF,0xFFFF)`), then
-`fn5` commit; `fn6 [axis]` reverts to the built-in curve. The axis MCU
-applies the curve to what it reports to the PC. Note the wheel emits no HID
-reports while an axis is still, so read the loaded point count back with
-`fn1` for a motion-free check.
+An upload has three steps:
+
+1. Send `fn3 [axis]` (open).
+2. Send 22 `fn4` chunks of up to 3 `(in,out)` u16-BE pairs (64 monotonic
+   points from `(0,0)` to `(0xFFFF,0xFFFF)`).
+3. Send `fn5` (commit).
+
+`fn6 [axis]` reverts to the built-in curve. The axis MCU applies the curve
+to what it reports to the PC. Note the wheel emits no HID reports while an
+axis is still. So read the loaded point count back with `fn1` for a
+motion-free check.
 
 ### Sub-device addressing (device index 0x01 / 0x02 / 0x05)
 
@@ -180,18 +191,21 @@ both wheels, each with its own feature catalog:
   `0x9315`).
 - **pedal unit** (`0x80A4` axis curves, `0x80D0`, `0x8134` brake force,
   `0x8135`, `0x9209`/`0x9215`). Its `0x80A4` store accepts curves but never
-  applies them - pedal curves go to the BASE, axes 1/2/3. No sub-device
-  index is fixed: an index belongs to the physical port a device is plugged
-  into, so the same accessory reports at `0x04` on the accessory port and
+  applies them. Pedal curves go to the BASE, axes 1/2/3. No sub-device
+  index is fixed. An index belongs to the physical port a device is plugged
+  into. So the same accessory reports at `0x04` on the accessory port and
   `0x03` on the pedals' port. Classify by feature content, never by index.
 - **accessory** (RS Shifter & Handbrake): `0x80A4` (1 axis), `0x80B1`
-  BANDED_AXIS - the actuation-point store behind the shifter and digital
-  handbrake trigger points, `[group][band]` addressed, fn2 reads / fn3
-  writes a signed 32-bit position - and `0x1B30` DEVICE_MODE - fn2 returns the physical mode switch's position, `0` shifter / `2` digital handbrake / `1` analog handbrake (note: not left-to-right order).
+  BANDED_AXIS, and `0x1B30` DEVICE_MODE. BANDED_AXIS is the
+  actuation-point store behind the shifter and digital handbrake trigger
+  points. It is `[group][band]` addressed; fn2 reads and fn3 writes a
+  signed 32-bit position. DEVICE_MODE fn2 returns the physical mode
+  switch's position: `0` shifter / `2` digital handbrake / `1` analog
+  handbrake (note: not left-to-right order).
 - **0x05**: motor / base unit: the `0x812x` calibration cluster including
   `0x812C` centre calibration.
 
-Quirks: sub-device responses arrive as report ID `0x11`; the pedal MCU
+Quirks: sub-device responses arrive as report ID `0x11`. The pedal MCU
 silently drops sw-id `0x01`.
 
 ### Error packets
@@ -203,16 +217,21 @@ InvalidFeatureIndex, 7 InvalidFunctionId, 8 Busy, 9 Unsupported.
 
 ## 5. Initialization
 
-Recommended bring-up order: enumerate, claim interfaces 0/1/2, discover
-feature indices via IRoot/IFeatureSet, read current settings (range,
-strength, damping, TrueForce, filter, brightness) so sysfs reflects device
-state, then start the force loop ([[Protocol Force Feedback]]).
+Recommended bring-up order:
 
-The driver also reads DeviceInfo once at init: feature `0x0003` fn2 returns
-the real 12-character serial; fn1 enumerates firmware entities (the base's
+1. Enumerate the device.
+2. Claim interfaces 0/1/2.
+3. Discover feature indices via IRoot/IFeatureSet.
+4. Read the current settings (range, strength, damping, TrueForce, filter,
+   brightness), so sysfs reflects the device state. Sysfs is the kernel's
+   settings file tree.
+5. Start the force loop ([[Protocol Force Feedback]]).
+
+The driver also reads DeviceInfo once at init. Feature `0x0003` fn2 returns
+the real 12-character serial. fn1 enumerates firmware entities (the base's
 bootloader, active main firmware and hardware entity, plus the motor unit's
-servo firmware on sub-device 0x05). Exposed as `wheel_serial` /
-`wheel_firmware`.
+servo firmware on sub-device 0x05). The driver exposes them as
+`wheel_serial` / `wheel_firmware`.
 
 ## 6. Differences from G920/G923
 
@@ -225,19 +244,19 @@ servo firmware on sub-device 0x05). Exposed as `wheel_serial` /
 | Motor | gear | direct drive |
 | USB interfaces | unified HID++ | 3 separate (joystick, HID++, FFB) |
 
-The direct-drive wheels expose **two independent force transports** and
-privilege the endpoint stream; see the architecture note in
+The direct-drive wheels expose **two independent force transports**. They
+privilege the endpoint stream. See the architecture note in
 [[Protocol Force Feedback]].
 
 The G920/G923 column describes the HID++ 0x8123 path (G920, and the G923
 Xbox edition `046d:c26e`). The **PlayStation G923** (`c266`/`c267`) does not
-speak 0x8123 at all: it uses the classic lg4ff-style command set on its
-input interface, plus the same TrueForce stream protocol as the RS50/G PRO
-on its third interface. This driver ports a classic engine for it; see
-[[G923]] and [[Architecture]].
+speak 0x8123 at all. It uses the classic lg4ff-style command set on its
+input interface. It also uses the same TrueForce stream protocol as the
+RS50/G PRO on its third interface. This driver ports a classic engine for
+it. See [[G923]] and [[Architecture]].
 
 ## Safety when probing
 
 Some HID++ features relate to firmware update or critical configuration.
-Use GET (read-only) functions when probing unknown features; never blindly
+Use GET (read-only) functions when you probe unknown features. Never blindly
 send SET commands to uncharacterized features.

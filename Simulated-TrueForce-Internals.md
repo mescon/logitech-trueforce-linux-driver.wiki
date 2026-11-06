@@ -1,12 +1,13 @@
 # Simulated TrueForce Internals
 
 How `logi-tf-sim` works inside. The user-facing guide is
-[[Simulated TrueForce]]; the crate is `userspace/logi-wheel/crates/logi-tf-sim`
-(binary `logi-tf-sim`).
+[[Simulated TrueForce]]. The crate (a Rust package) is
+`userspace/logi-wheel/crates/logi-tf-sim` (binary `logi-tf-sim`).
 
 ## Layering
 
-The crate is deliberately layered so each piece is testable pure:
+The crate is deliberately layered, so each piece can be tested as pure
+code:
 
 | Module | Role |
 |---|---|
@@ -23,13 +24,13 @@ The crate is deliberately layered so each piece is testable pure:
 
 ## Telemetry parsers
 
-Several wire formats, all parsed permissively (a malformed packet is
-skipped, never fatal):
+The daemon parses several wire formats. It parses all of them permissively.
+A malformed packet is skipped, never fatal:
 
 - **Codemasters / EA float array** (default port 20777): the classic format
   spoken by DiRT Rally 2.0, DiRT 4 and the older Codemasters titles.
-- **Modern EA F1** and **EA Sports WRC**: also on port 20777, told apart
-  from the classic format by their packet layout.
+- **Modern EA F1** and **EA Sports WRC**: also on port 20777. Their packet
+  layout tells them apart from the classic format.
 - **Project CARS 2** (default port 5606): also spoken by Automobilista 2.
 - **OutGauge** (default port 4444): BeamNG.drive.
 
@@ -49,71 +50,77 @@ game's per-game config (enable, intensity).
 
 ## Synthesis
 
-`EngineSynth` generates the 1 kHz sample stream the wheel's DSP consumes:
+`EngineSynth` generates the 1 kHz sample stream that the wheel's DSP
+(digital signal processor) consumes:
 
 - A fundamental at `rpm / 60 * pitch_scale` Hz plus 2x and 3x harmonics at
   falling gains (1, 1/2, 1/4). The gains factor so the summed waveform
-  crosses zero exactly twice per fundamental cycle, keeping the felt pitch
-  equal to the engine rate (and making the spectral unit test exact).
-- Amplitude is `idle_floor + throttle * gain` (0.15 + 0.85·throttle),
-  everything scaled by the effective intensity (master × per-game).
+  crosses zero exactly twice per fundamental cycle. That keeps the felt
+  pitch equal to the engine rate (and makes the spectral unit test exact).
+- Amplitude is `idle_floor + throttle * gain` (0.15 + 0.85·throttle). The
+  effective intensity (master × per-game) scales everything.
 - The generator is stateful only in its oscillator phase, so frequency
-  changes are click-free. Frequency is capped below Nyquist.
+  changes are click-free. Frequency is capped below Nyquist (half the
+  sample rate).
 - `pitch_scale` (0.1-2.0, config `pitch` as percent) scales the felt rev
-  rate. The default is 50%: at 100% (crank-rate fundamental) the hardware
-  feel test read as an alarmingly fast engine; half rate feels like an
+  rate. The default is 50%. At 100% (crank-rate fundamental) the hardware
+  feel test read as an alarmingly fast engine. Half rate feels like an
   engine.
 
-The libtrueforce stream thread does the packetizing (4 samples per 250 Hz
-packet, see [[TrueForce Protocol]]); the synth only produces samples.
+The libtrueforce stream thread does the packetizing (4 samples per 1000 Hz
+packet, see [[TrueForce Protocol]]). The synth only produces samples.
 
 ## The rev-LED consumer
 
-`leds::RevLeds` mirrors telemetry RPM onto the wheel's rev display, with two
-backends picked at discovery time:
+`leds::RevLeds` mirrors telemetry RPM onto the wheel's rev display. It
+picks one of two backends at discovery time:
 
-- **DD wheels** (RS50, real G PRO): the driver's `wheel_rev_level` sysfs
-  attribute (0-10 LEDs lit; on the RS50 the fill uses the active LIGHTSYNC
-  slot's colors, drawn center-out, on a real G PRO rim the onboard profile
-  owns the colors).
-- **G923**: no such attribute, so the feeder writes the five `::RPM1` to
+- **DD wheels** (direct-drive: RS50, real G PRO): the driver's
+  `wheel_rev_level` sysfs attribute (0-10 LEDs lit). Sysfs is the kernel's
+  settings file tree. On the RS50 the fill uses the active LIGHTSYNC slot's
+  colors, drawn center-out. On a real G PRO rim the onboard profile owns
+  the colors.
+- **G923**: no such attribute. So the feeder writes the five `::RPM1` to
   `::RPM5` LED classdevs directly (RPM1 the outermost pair, RPM5 the
-  innermost), mapping the same 0-10 level onto the 5 mirrored pairs and
-  touching each brightness file only when its own on/off state changes.
+  innermost). It maps the same 0-10 level onto the 5 mirrored pairs. It
+  touches each brightness file only when its own on/off state changes.
 
-- Level = `round(10 * rpm / max_rpm)`, clamped 0-10; a missing or zero
-  redline reads as 0 so a car that never reported its limiter shows a dark
+- Level = `round(10 * rpm / max_rpm)`, clamped 0-10. A missing or zero
+  redline reads as 0. So a car that never reported its limiter shows a dark
   strip instead of a division artifact.
-- **Pacing**: writes are rate-limited to ~16 ms (~60 Hz, G HUB's measured
-  rev cadence) and skipped while the level is unchanged; the driver
-  coalesces on its side and enforces its own ~10 ms floor.
+- **Pacing**: the feeder rate-limits writes to ~16 ms (~60 Hz, G HUB's
+  measured rev cadence). It skips them while the level is unchanged. The
+  driver coalesces on its side and enforces its own ~10 ms floor.
 - Discovery honors `LOGI_WHEEL_SYSFS_DIR` (the same development override the
-  logi-wheel frontends use), falling back to a scan of
+  logi-wheel frontends use). It falls back to a scan of
   `/sys/bus/hid/devices/*/wheel_rev_level` and of `/sys/class/leds`.
-- Everything is best-effort: a wheel with neither backend, a failed write
-  or a missing driver never disturbs the TrueForce stream riding alongside.
+- Everything is best-effort. A wheel with neither backend, a failed write
+  or a missing driver never disturbs the TrueForce stream that rides
+  alongside.
 
 ## The daemon loop
 
-- Listens on every telemetry port simultaneously; idle until data arrives.
-- On the first valid sample from an enabled game, ensures a libtrueforce
-  session (which runs the 68-packet two-pass init, see
-  [[TrueForce Protocol]]) and starts streaming synthesized samples.
-- A watchdog stops the stream when telemetry goes quiet, releasing the
-  wheel; the rev display is restored to the idle LED pattern.
-- Config changes from the Setup page (master switch, intensities, pitch,
-  per-game enables) are picked up without restarting the daemon.
+- Listens on every telemetry port simultaneously. It is idle until data
+  arrives.
+- On the first valid sample from an enabled game, it ensures a libtrueforce
+  session. (The session runs the 68-packet two-pass init, see
+  [[TrueForce Protocol]].) Then it starts streaming synthesized samples.
+- A watchdog stops the stream when telemetry goes quiet. That releases the
+  wheel. The rev display returns to the idle LED pattern.
+- The daemon picks up config changes from the Setup page (master switch,
+  intensities, pitch, per-game enables) without a restart.
 
 ## The test sweep
 
 `logi-tf-sim --sweep` (also reachable from the Setup page) runs a synthetic
-RPM run-up through the exact same synth, stream and LED paths as real
-telemetry, letting a user feel and calibrate the effect without a game. It
-is consent-gated in the UIs because it moves a strong direct-drive wheel.
+RPM run-up. It goes through the exact same synth, stream and LED paths as
+real telemetry. So a user can feel and calibrate the effect without a game.
+The UIs gate it behind consent, because it moves a strong direct-drive
+wheel.
 
 ## Testing without hardware
 
-The parsers and synth are pure and covered by fixture tests
-(`crates/logi-tf-sim/tests`); the LED feeder takes an injected clock and an
-explicit attribute path so tests drive it against a temp file. Run the lot
-with `cargo test -p tf-sim` in `userspace/logi-wheel`.
+The parsers and synth are pure. Fixture tests cover them
+(`crates/logi-tf-sim/tests`). The LED feeder takes an injected clock and an
+explicit attribute path, so tests drive it against a temp file. Run the lot
+with `cargo test -p logi-tf-sim` in `userspace/logi-wheel`.

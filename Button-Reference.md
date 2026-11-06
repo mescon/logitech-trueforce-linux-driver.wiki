@@ -1,21 +1,24 @@
 # Button Reference
 
-The physical controls on each supported wheel, and the joystick button index
-each one reports. Buttons use sequential indices matching Windows
-DirectInput, so bindings stay consistent across platforms. The RS50 / G PRO
-layout is first; the [G923](#g923) has its own.
+This page lists the physical controls on each supported wheel, and the
+joystick button index each one reports. Buttons use sequential indices
+that match Windows DirectInput. (DirectInput is the older Windows
+game-input interface.) So bindings stay consistent across platforms. The
+RS50 / G PRO layout is first. The [G923](#g923) has its own.
 
-This is the reference for binding controls in a game. The wire-level bitmask
-(which report bit encodes which button) is in the [[Protocol Specification]].
+This is the reference for binding controls in a game. The wire-level
+bitmask (which report bit encodes which button) is in the
+[[Protocol Specification]].
 
 ## RS50 / G PRO
 
 ![RS50 button layout](images/rs-wheel-hub-button-layout.png)
 
-The **Index** column is the joystick button number games show when binding
-(sequential, matching Windows DirectInput). The **Diagram #** column is the
-numbered callout box in the layout image above; the two numbering systems are
-unrelated, so a button's index and its diagram number usually differ.
+The **Index** column is the joystick button number games show when
+binding. It is sequential and matches Windows DirectInput. The
+**Diagram #** column is the numbered callout box in the layout image
+above. The two numbering systems are unrelated. So a button's index and
+its diagram number usually differ.
 
 | Index | Button | Diagram # |
 |-------|--------|-----------|
@@ -43,19 +46,22 @@ unrelated, so a button's index and its diagram number usually differ.
 
 Notes:
 
-- GL and GR are their own buttons, not aliases of the shifter paddles
-  (hardware-verified by guided capture).
-- The D-pad reports as a hat switch (`ABS_HAT0X` / `ABS_HAT0Y`), not as four
-  buttons; diagram callout "D".
-- Indices 12 to 20 are gaps in the HID descriptor (unused).
+- GL and GR are their own buttons, not aliases of the shifter paddles.
+  This was hardware-verified by guided capture.
+- The D-pad reports as a hat switch (`ABS_HAT0X` / `ABS_HAT0Y`), not as
+  four buttons. (A hat switch is the Linux input name for a directional
+  pad.) It is diagram callout "D".
+- Indices 12 to 20 are gaps in the HID descriptor (unused). (The HID
+  descriptor is the wheel's own USB description of its reports.)
 
 ## G923
 
-The G923 reports the same sequential indexing but a different set of
-buttons: no G1 / GL / GR, and one dial only (right hand, no left encoder).
-Hardware-captured on a PlayStation edition (`046d:c266`), which is also
-where the app's own G923 button labels come from; the callout diagram above
-is RS50 / G PRO only and is not shown for this wheel.
+The G923 reports the same sequential indexing, but a different set of
+buttons. It has no G1 / GL / GR, and one dial only (right hand, no left
+encoder). The table was hardware-captured on a PlayStation edition
+(`046d:c266`). The app's own G923 button labels come from the same
+capture. The callout diagram above is RS50 / G PRO only. It is not shown
+for this wheel.
 
 | Index | Button |
 |-------|--------|
@@ -86,7 +92,7 @@ Notes:
 
 ## RS Shifter & Handbrake
 
-The accessory rides the wheel's existing report, so its inputs reach games
+The accessory rides the wheel's existing report. So its inputs reach games
 with no extra setup. By its mode switch:
 
 | Mode | Action | evdev |
@@ -96,12 +102,13 @@ with no extra setup. By its mode switch:
 | Digital handbrake | pull past point | `BTN_THUMB2` (face button) |
 | Analog handbrake | pull | `ABS_Z` axis |
 
+(The evdev column gives the Linux kernel input code each action sends.)
 The analog handbrake can take a response curve; see
 [[Configuring the Wheel]].
 
 ## Checking a button live
 
-The Info / Testing page in logi-wheel / logi-wheel-gui highlights each button
-while held and names the last one pressed, in your own wheel's labels, which
-makes verifying a binding (or a suspect button) quick; see
-[[Configuring the Wheel]].
+The Info / Testing page in logi-wheel / logi-wheel-gui highlights each
+button while you hold it. It names the last one pressed, in your own
+wheel's labels. That makes verifying a binding (or a suspect button)
+quick. See [[Configuring the Wheel]].
