@@ -61,6 +61,7 @@ the driver's half of it off.
 
 | Symptom | Fix |
 |---|---|
+| The wheel never shows up in `lsusb`, or appears and vanishes | Read the kernel log first: `sudo dmesg \| grep -i usb \| tail -n 30`. Lines like `disabled by hub (EMI?)`, `device descriptor read/64, error -71` or `unable to enumerate USB device` mean the USB link itself failed, before any driver ran. The usual cause is a front-panel port or a hub. Move the wheel to a port on the back of the computer and power it off and on (issue #141) |
 | `logi-dd` is gone / where is the app? | The apps are `logi-wheel` and `logi-wheel-gui`. The `logi-dd` names remain as symlinks, so existing scripts and launch options keep working; see [[Installation]] |
 | No `wheel_*` files, no FFB (wheel grabbed by `hid-generic`) | The module did not bind. Confirm it is loaded (`lsmod \| grep hid_logitech_dd`), replug the wheel, check `dmesg`. `sudo logi-rebind-wheel` moves it across without a replug |
 | Settings writes return "permission denied" | The udev rule that grants your desktop user access is missing or not applied. `sudo udevadm control --reload-rules && sudo udevadm trigger`, then replug the wheel; no group membership is needed. The apps report this one themselves |

@@ -119,6 +119,23 @@ Highlights:
   dedicated Save button), apply and delete. A wheel with no
   onboard slots gets the desktop presets only.
 
+## Accessories
+
+The **RS Shifter & Handbrake** and the **RS H-Shifter** plug into the
+accessory ports on the wheel base. Both apps show an accessory's settings
+while it is attached and hide them again when it is unplugged.
+
+The Shifter & Handbrake has a three-position switch on its base. The app
+reads that switch and greys out whatever does not apply: in analog
+handbrake mode the handbrake curve is live and the two trigger points are
+not.
+
+The H-Shifter's seven gates and reverse report as buttons 12 to 19. The
+driver turns on the base's routing for it in desktop mode, so the gates also
+work outside a game. The Info / Testing page shows which gate is in. If you
+plug the shifter straight into the computer by USB instead, the page reads
+it there too and shows that next to the gate.
+
 ## More than one wheel
 
 Plug in two wheels and both apps manage both. The window puts a button for
