@@ -131,20 +131,26 @@ Highlights:
 
 ## Accessories
 
-The **RS Shifter & Handbrake** and the **RS H-Shifter** plug into the
-accessory ports on the wheel base. Both apps show an accessory's settings
-while it is attached. They hide them again when it is unplugged.
+The **RS Shifter & Handbrake**, the **RS H-Shifter** and the **Logitech
+Racing Adapter** plug into the accessory ports on the wheel base. Both apps
+show the Shifter & Handbrake's settings while it is attached. They hide them
+again when it is unplugged.
 
 The Shifter & Handbrake has a three-position switch on its base. The app
 reads that switch and greys out whatever does not apply. In analog
 handbrake mode the handbrake curve is live, and the two trigger points are
 not.
 
-The H-Shifter's seven gates and reverse report as buttons 12 to 19. The
-driver turns on the base's routing for it in desktop mode, so the gates
-also work outside a game. The Info / Testing page shows which gate is in.
-If you plug the shifter straight into the computer by USB instead, the page
-reads it there too. It shows that next to the gate.
+The H-Shifter's seven gates and reverse report as buttons 12 to 20. Button
+19 is not used. The driver turns on the base's routing for it in desktop
+mode, so the gates also work outside a game. The Info / Testing page shows
+which gate is in. If you plug the shifter straight into the computer by USB
+instead, the page reads it there too. It shows that next to the gate.
+
+The Racing Adapter takes a G29, G920 or G923 pedal set and a DB9 Driving
+Force Shifter. On the base, the driver turns on the routing for it in
+desktop mode, like the H-Shifter. The Info / Testing page also reads the
+adapter and the Shifter & Handbrake on their own USB cables.
 
 ## More than one wheel
 

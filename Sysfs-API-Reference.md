@@ -320,6 +320,15 @@ this attribute write the same axis-0 curve, so the last one wins. Note the
 wheel sends no reports while held still. So an upload appears to do nothing
 until the wheel moves. `cat` reads the loaded point count back.
 
+### wheel_accessory (RO)
+
+Which accessories are plugged into the wheel base: the RS Shifter &
+Handbrake, the RS H-Shifter and the Logitech Racing Adapter. The attribute
+lists the attached ones by name, separated by commas, in that order. It
+reads `none` when no accessory is attached. It never returns an error. A
+read also queues a re-check, so an accessory plugged in later shows up on
+the next read.
+
 ### wheel_accessory_mode (RO)
 
 Which of its three jobs the RS Shifter & Handbrake is currently doing. RO

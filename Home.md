@@ -139,6 +139,7 @@ expected to work · 🟡 needs a tester
 | Pedal response curves, sensitivity, deadzones, combined pedals | ✅ | 🟢 |
 | RS Shifter & Handbrake (shift, digital + analog handbrake) | ✅ | 🟢 |
 | RS H-Shifter (7 gates + reverse, works on the desktop, hot-plug) | ✅ | 🟢 |
+| Racing Adapter on the base (legacy pedal sets + DB9 shifter, hot-plug) | ✅ | 🟢 |
 | LIGHTSYNC RGB LEDs (slots, colors, direction; edits apply live) | ✅ (faceplate strip) | 🟡 (rev lights) |
 | RPM rev-light display (level fill, center-out) | ✅ | 🟡 |
 | The base's screen: presets, your own text, a dashboard fed by the game | ✅ (RS50, G PRO) | no screen |
