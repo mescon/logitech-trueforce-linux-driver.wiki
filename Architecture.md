@@ -93,7 +93,7 @@ Rust package.)
 
 | Crate | Builds | Role |
 |---|---|---|
-| `logi-wheel-core` | library | the setting registry, typed values, validation, the sysfs read/write layer, plus `steam` (Steam/Proton game discovery), `evtest` (live input monitoring), `lightsync` (composed per-slot LED model), `shaping` (simple/advanced attribute split), and `tfsim` (daemon control) modules. Reusable without either frontend |
+| `logi-wheel-core` | library | the setting registry, typed values, validation, the sysfs read/write layer, plus `steam` (Steam/Proton game discovery), `evtest` (live input monitoring), `lightsync` (composed per-slot LED model), `response_view` (the per-axis simple/advanced view toggles), and `tfsim` (daemon control) modules. Reusable without either frontend |
 | `logi-wheel-tui` | `logi-wheel` | the terminal UI (ratatui + crossterm) |
 | `logi-wheel-gui` | `logi-wheel-gui` | the desktop UI (Slint) |
 | `logi-ffb` | `logi-ffb` | the DirectInput force-feedback proxy; see [[logi-ffb]] |

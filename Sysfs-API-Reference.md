@@ -243,7 +243,7 @@ echo 1 > wheel_led_apply
 | Attribute | Access | Values | Notes |
 |---|---|---|---|
 | `wheel_led_slot` | RW | 0-4 | selects the active custom slot and renders it (on the wire a custom slot IS effect `5 + slot`) |
-| `wheel_led_slot_name` | RW | string, max 8 chars | name of the selected slot, stored on the device |
+| `wheel_led_slot_name` | RW | string, max 9 chars, stored in upper case | name of the selected slot, stored on the device |
 | `wheel_led_slot_brightness` | RW | 0-100 | per-slot brightness |
 | `wheel_led_direction` | RW | 0-3 | animation direction: 0 = L to R, 1 = R to L, 2 = inside out, 3 = outside in |
 | `wheel_led_colors` | RW | 10 space-separated `RRGGBB` | LED1 is leftmost |
@@ -371,8 +371,6 @@ G HUB's "combined pedals". It merges throttle and brake into a single
 centred axis for legacy games (released = centre, one pedal up, the other
 down). The brake's own axis goes silent.
 
-## Identity
-
 ## The screen (RS50 and G PRO)
 
 The base's small display is the wheel's Dynamic OLED, feature `0x8130`.
@@ -401,6 +399,8 @@ they are drawn. The full layout table, and the protocol, are in the
 repository's `docs/SYSFS_API.md` and `docs/PROTOCOL_SPECIFICATION.md`
 section 12.3. Both apps have an editor with presets, so nobody has to
 write these frames by hand. See [[Configuring the Wheel]].
+
+## Identity
 
 ### wheel_serial (RO)
 

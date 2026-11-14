@@ -31,7 +31,7 @@ Wine (see [[Force Feedback in Games]]).
 
 ## The API surface
 
-`include/trueforce.h` mirrors the **62 named exports** of the Windows SDK.
+`include/trueforce.h` declares the **58 `logi*` functions** the Windows SDK exports (the DLL has 75 exports in all; the rest are housekeeping and mangled C++ internals).
 So a Linux app (or a Wine PE shim) can call the same API with minimal
 translation. Windows-isms (HANDLE, GUID, wide strings) are translated to
 plain C. Return codes are zero on success, and negative errno-like on

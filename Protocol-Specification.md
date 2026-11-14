@@ -148,7 +148,7 @@ function varies **per feature** (do not assume `fn=2`):
 | Feature | Page | SET fn | Value encoding |
 |---------|------|--------|----------------|
 | Rotation range | 0x8138 | 2 | degrees, u16 BE (90-2700 in 10° steps) |
-| FFB strength | 0x8136 | 2 | `Nm × 8192`, u16 BE (0xFFFF = 8.0 Nm) |
+| FFB strength | 0x8136 | 2 | `Nm × 8192 - 1`, u16 BE (0xFFFF = 8.0 Nm) |
 | FFB filter | 0x8140 | 2 | flags byte (bit 0 = user set now, bit 2 = auto mode), level 1-15 in byte 6 |
 | Brake force | 0x8134 | 2 | u16 BE, 0-0xFFFF = 0-100% |
 | Brightness | 0x8040 | 2 | 0-100 in byte 5 |
