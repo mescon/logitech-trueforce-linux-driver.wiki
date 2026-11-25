@@ -9,7 +9,7 @@ tree. The attributes live under:
 ```
 
 `<DEVICE_ID>` is typically `0003:046D:C276.XXXX` (RS50),
-`0003:046D:C272.XXXX` (G Pro Xbox/PC or RS50 in compat mode), or
+`0003:046D:C272.XXXX` (G Pro of either edition, or RS50 in compat mode), or
 `0003:046D:C268.XXXX` (G Pro PS/PC). Compat mode is the RS50's G PRO
 compatibility mode. To find your device path, run one of these:
 

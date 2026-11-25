@@ -104,8 +104,8 @@ lsusb | grep -i 046d
 | Product id | Wheel | Notes |
 |---|---|---|
 | `c275`, `c276` | RS50 (both editions) | The development hardware. Everything is verified on it. The Xbox edition plugs in as `c275`. It is switched to `c276` automatically, which needs `usb_modeswitch` installed. |
-| `c272` | RS50 in compatibility mode, **or** a G PRO (Xbox/PC) | The two share this id. Logi Wheel names which one it found. |
-| `c268` | G PRO Racing Wheel (PS/PC) | Same code path as the RS50. |
+| `c272` | RS50 in compatibility mode, **or** a G PRO of either edition | They share this id. Logi Wheel names which one it found. |
+| `c268` | G PRO Racing Wheel (PS/PC) | Same code path as the RS50. The PS/PC edition has also been seen as `c272`, so the id alone does not say which edition a G PRO is. |
 | `c266`, `c267` | G923 PlayStation edition | No other Linux driver gives this wheel force feedback at all. See [[G923]]. |
 | `c26d`, `c26e` | G923 Xbox edition | Needs `usb_modeswitch` installed. See [[G923]]. |
 

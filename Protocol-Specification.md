@@ -22,7 +22,7 @@ Differences are called out inline.
 | Property | RS50 | G Pro Racing Wheel |
 |----------|------|--------------------|
 | Vendor ID | `0x046D` | `0x046D` |
-| Product ID | `0xC276` | `0xC272` (Xbox/PC), `0xC268` (PS/PC) |
+| Product ID | `0xC276` | `0xC272` (Xbox/PC, and PS/PC), `0xC268` (PS/PC) |
 | Device name | RS50 Base for PlayStation/PC | Logitech G Pro Racing Wheel |
 | Max packet size | 64 bytes | 64 bytes |
 
