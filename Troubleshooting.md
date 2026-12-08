@@ -65,6 +65,8 @@ the driver's half of it off.
 
 | Symptom | Fix |
 |---|---|
+| A G PRO shows up in `lsusb` as `046d:c269` and Logi Wheel does not find it | The wheel's platform is set to PS5. Open the settings on the wheel's own display and change the platform to PC. Then turn the wheel off and on: the id only changes after that. It comes back as `046d:c268` (issue #159) |
+| The rev lights ignore `LOGI_REV_MODE=shift` | That variable only reaches `logi-rpm-bridge`, which runs for an RS50 or G PRO with the texture merge. On a G923, and in UDP-telemetry games, `logi-tf-sim` drives the lights. Set `leds.mode=shift` in `~/.config/logi-wheel/tf-sim.conf` and start the game again. See [[Simulated TrueForce]] for the keys (issue #161) |
 | The wheel never shows up in `lsusb`, or appears and vanishes | Read the kernel log first: `sudo dmesg \| grep -i usb \| tail -n 30`. Lines like `disabled by hub (EMI?)`, `device descriptor read/64, error -71` or `unable to enumerate USB device` mean the USB link itself failed, before any driver ran. The usual cause is a front-panel port or a hub. Move the wheel to a port on the back of the computer. Then power it off and on (issue #141) |
 | `logi-dd` is gone / where is the app? | The apps are `logi-wheel` and `logi-wheel-gui`. The `logi-dd` names remain as symlinks, so existing scripts and launch options keep working. See [[Installation]] |
 | No `wheel_*` files, no FFB (wheel grabbed by `hid-generic`) | The module did not bind. Confirm it is loaded: `lsmod \| grep hid_logitech_dd`. Replug the wheel. Check `dmesg`. `sudo logi-rebind-wheel` moves it across without a replug |

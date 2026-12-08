@@ -289,6 +289,11 @@ choice is stored in `~/.config/logi-wheel/launch.conf`:
   G HUB shows on Windows. The thresholds come live from the game, per car.
   So nothing is configured per title.
 
+These two styles belong to the RS50 and G PRO in these two games. On a
+G923, and in games that send UDP telemetry, a different program drives the
+lights (`logi-tf-sim`). It has the same two styles, set with `leds.mode`
+in `tf-sim.conf`. See [[Simulated TrueForce]].
+
 Native TrueForce works end to end (a registry fix plus a range-answering
 SDK forwarder). Other games with built-in TrueForce (Le Mans Ultimate and
 the rest) use the same files and are expected to work. A confirmation for

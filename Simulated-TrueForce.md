@@ -108,6 +108,10 @@ is plain `key=value`. The Setup page edits it for you.
 | `cylinders` | cylinder count, used to derive the firing rate the note is built from | 4 |
 | `effects` | mix in the haptic layers beyond the engine note (kerbs, surface, rev limiter and the rest); off is engine-only | on |
 | `leds` | drive the rev-light display from telemetry RPM | on |
+| `leds.mode` | how the rev lights fill: `bar` is one bar across the whole rev range; `shift` stays dark for most of it and fills near the top, like shift lights | bar |
+| `leds.shift_start` | shift mode: the first light comes on at this percentage of the redline, 50 to 95 | 80 |
+| `leds.shift_end` | shift mode: all lights are on from this percentage of the redline, 51 to 100. Lower it if the wheel fills later than the game's own shift lights | 100 |
+| `leds.shift_flash` | shift mode: all lights flash from this percentage of the redline, 51 to 100. 0 means never | 0 |
 | `wheel` | which attached wheel to drive: `auto`, `dd` (RS50 or G PRO) or `g923`. `rs50`, `gpro` and `923` are accepted too | auto |
 | `port.codemasters` (also serves F1 and EA Sports WRC), `port.pcars`, `port.beamng`, `port.relay` | the ports it listens on | 20777 / 5606 / 4444 / 20780 |
 | `game.<id>.enabled`, `game.<id>.intensity` | per-game override, applied on top of the master | on / 100 |
