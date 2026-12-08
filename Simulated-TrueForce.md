@@ -119,6 +119,13 @@ is plain `key=value`. The Setup page edits it for you.
 | `screen.template` | what the screen shows: a `wheel_oled` frame with `{gear}`, `{speed}`, `{speed_mph}`, `{rpm}`, `{rpm_pct}`, `{throttle_pct}` and `{brake_pct}` filled in from the game. Both apps' screen editor writes this for you | `G|{gear}|{speed}` |
 | `g923.ffb_invert` | G923 only: sign of the mirrored force-feedback value in the stream (hardware-calibrated; leave alone unless forces and haptics visibly disagree) | 1 |
 
+**The rev light keys are in both apps.** Open the Setup page and the
+Simulated TrueForce section. The window has a switch for the rev lights, a
+switch for shift lights, and sliders for the first light, all lit and the
+flash. In the terminal app, `n` turns the lights on or off, `f` changes
+between the full bar and shift lights, and `i` takes the three percentages
+on one line, such as `88 94 96`.
+
 **The game's own slider counts too.** A game's force-feedback strength
 reaches the wheel as a standard gain. The helper scales itself by that
 gain. So turning force feedback down in a game turns the engine note down
