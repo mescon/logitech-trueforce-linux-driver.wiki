@@ -109,9 +109,10 @@ is plain `key=value`. The Setup page edits it for you.
 | `effects` | mix in the haptic layers beyond the engine note (kerbs, surface, rev limiter and the rest); off is engine-only | on |
 | `leds` | drive the rev-light display from telemetry RPM | on |
 | `leds.mode` | how the rev lights fill: `bar` is one bar across the whole rev range; `shift` stays dark for most of it and fills near the top, like shift lights | bar |
-| `leds.shift_start` | shift mode: the first light comes on at this percentage of the redline, 50 to 95 | 80 |
-| `leds.shift_end` | shift mode: all lights are on from this percentage of the redline, 51 to 100. Lower it if the wheel fills later than the game's own shift lights | 100 |
-| `leds.shift_flash` | shift mode: all lights flash from this percentage of the redline, 51 to 100. 0 means never | 0 |
+| `leds.shift_start` | shift mode: the first light comes on at this percentage of the redline, 50 to 95. Takes one decimal, such as `88.5` | 80 |
+| `leds.shift_end` | shift mode: all lights are on from this percentage of the redline, 51 to 100. Takes one decimal. Lower it if the wheel fills later than the game's own shift lights | 100 |
+| `leds.shift_flash` | shift mode: all lights flash from this percentage of the redline, 51 to 100. Takes one decimal. 0 means never | 0 |
+| `leds.shift_flash_rate` | shift mode: how many times a second the lights flash, 1 to 10 | 4 |
 | `wheel` | which attached wheel to drive: `auto`, `dd` (RS50 or G PRO) or `g923`. `rs50`, `gpro` and `923` are accepted too | auto |
 | `port.codemasters` (also serves F1 and EA Sports WRC), `port.pcars`, `port.beamng`, `port.relay` | the ports it listens on | 20777 / 5606 / 4444 / 20780 |
 | `game.<id>.enabled`, `game.<id>.intensity` | per-game override, applied on top of the master | on / 100 |
@@ -124,7 +125,8 @@ Simulated TrueForce section. The window has a switch for the rev lights, a
 switch for shift lights, and sliders for the first light, all lit and the
 flash. In the terminal app, `n` turns the lights on or off, `f` changes
 between the full bar and shift lights, and `i` takes the three percentages
-on one line, such as `88 94 96`.
+on one line, such as `88 94.5 96`, with the flash rate as an optional
+fourth number.
 
 **The game's own slider counts too.** A game's force-feedback strength
 reaches the wheel as a standard gain. The helper scales itself by that

@@ -168,15 +168,19 @@ Logi/wheel_sdk/9_1_0/logi_steering_wheel_x86.dll
 3. the project's `sdk/` folder, if you cloned the source;
 4. the default `~/.local/share/logitech-trueforce/sdk/`.
 
-Then install the files into your Steam games' Proton folders. Run this as
-your normal user, not with sudo:
+Then install the files into the Proton folders of the games that use them
+(ACC, AC EVO and AC Rally). Run this as your normal user, not with sudo:
 
 ```bash
 # from a git checkout:
-./tools/install-tf-shim.sh --all-steam
+./tools/install-tf-shim.sh --sdk-sims
 # installed from a package (command is on your PATH):
-logi-shim --all-steam
+logi-shim --sdk-sims
 ```
+
+`--all-steam` still installs into every Proton folder in the library. The
+files do nothing for a game that never loads Logitech's SDK, and each of
+those games then shows up on the Setup page as a TrueForce game.
 
 Did you install games later? Re-run that command. It is safe to repeat. For
 non-Steam Proton folders (Heroic, Lutris), use `--prefix /path/to/pfx`. The
@@ -319,7 +323,7 @@ data. Notes for the starred and blocked rows are below the table.
 | 🟢 Assetto Corsa (original) | Proton | Automatic | No | No | Just drive; force feedback works out of the box. Turn off Steam Input |
 | 🟢 Automobilista 2 | Proton | Automatic | No | Yes | 1. Turn on the game's telemetry (Project CARS 2 format) to 127.0.0.1. 2. Run Simulated TrueForce. 3. Turn off Steam Input |
 | 🟢 Project CARS 2 | Proton | Automatic | No | Yes | 1. Turn on the game's telemetry (Project CARS 2 format). 2. Run Simulated TrueForce. 3. Turn off Steam Input |
-| ✅ Le Mans Ultimate | Proton | DirectInput | No | Unlikely | 1. Launch with `logi-launch %command%` (it runs the logi-ffb proxy and the telemetry relay for you). 2. Turn off Steam Input |
+| ✅ Le Mans Ultimate | Proton | DirectInput | No | Unlikely | 1. Launch with `logi-launch %command%` (it runs the logi-ffb proxy and the telemetry relay for you). 2. Turn off Steam Input. 3. If the forces push the wrong way since game version 1.5, turn on the game's invert force feedback setting (one report, [#172](https://github.com/mescon/logitech-trueforce-linux-driver/issues/172)) |
 | 🟢 rFactor 2 | Proton | DirectInput | No | Unlikely | 1. Launch with `logi-launch %command%` (it runs the logi-ffb proxy and the telemetry relay for you). 2. Turn off Steam Input |
 | 🟢 iRacing | Proton | DirectInput | No | Unlikely | 1. Launch with `logi-launch %command%` (it runs the logi-ffb proxy and the telemetry relay for you). 2. Turn off Steam Input |
 | 🟢 RaceRoom | Proton | DirectInput | No | Unlikely | 1. Launch with `logi-launch %command%` (it runs the logi-ffb proxy and the telemetry relay for you). 2. Turn off Steam Input |

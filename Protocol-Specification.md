@@ -198,8 +198,9 @@ both wheels, each with its own feature catalog:
 - **accessory** (RS Shifter & Handbrake): `0x80A4` (1 axis), `0x80B1`
   BANDED_AXIS, and `0x1B30` DEVICE_MODE. BANDED_AXIS is the
   actuation-point store behind the shifter and digital handbrake trigger
-  points. It is `[group][band]` addressed; fn2 reads and fn3 writes a
-  signed 32-bit position. DEVICE_MODE fn2 returns the physical mode
+  points. It is `[group][band]` addressed; fn2 reads and fn3 writes two
+  unsigned big-endian 16-bit points on the travel (entry, exit), and fn5
+  switches a band on. DEVICE_MODE fn2 returns the physical mode
   switch's position: `0` shifter / `2` digital handbrake / `1` analog
   handbrake (note: not left-to-right order).
 - **0x05**: motor / base unit: the `0x812x` calibration cluster including

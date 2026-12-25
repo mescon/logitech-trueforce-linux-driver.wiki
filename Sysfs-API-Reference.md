@@ -345,20 +345,21 @@ change, so you can set one up before you flip the switch.
 The RS Shifter & Handbrake's two trigger points, `1`-`100` (G HUB refuses
 `0`). Without the accessory attached, they return `EOPNOTSUPP`.
 
-- `wheel_shift_actuation` - how far you must push the shifter before a
-  shift registers. G HUB calls it "Shift Sensitivity". It is a trigger
-  point rather than a response curve, hence the name.
-- `wheel_handbrake_actuation` - how far you must pull the handbrake before
-  the digital handbrake button fires (digital-handbrake mode only).
+- `wheel_shift_actuation` - how early in the shifter's movement a shift
+  registers. Higher is earlier. G HUB calls it "Shift Sensitivity". It is a
+  trigger point rather than a response curve, hence the name.
+- `wheel_handbrake_actuation` - how early in the pull the digital handbrake
+  button fires (digital-handbrake mode only). Higher is earlier.
 
 ```bash
-echo 30 > wheel_shift_actuation
-echo 70 > wheel_handbrake_actuation
+echo 70 > wheel_shift_actuation
+echo 30 > wheel_handbrake_actuation
 ```
 
-G HUB's own handbrake value overflows above about 69%. It wraps to a point
-shorter than 50%. This driver writes the true value instead, so it stays
-monotonic across the full range. Above ~69% the two will not match.
+A value set here and the same value set in G HUB put the trigger on the
+same point. Releases before 0.43.7 encoded these wrongly, so most values
+landed somewhere else. If you tuned them by feel on an older release, set
+them again.
 
 ### wheel_handbrake_curve / wheel_handbrake_sensitivity (RW)
 

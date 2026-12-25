@@ -139,7 +139,18 @@ again when it is unplugged.
 The Shifter & Handbrake has a three-position switch on its base. The app
 reads that switch and greys out whatever does not apply. In analog
 handbrake mode the handbrake curve is live, and the two trigger points are
-not.
+not. For both trigger points, a higher value fires earlier in the movement.
+Releases before 0.43.7 put most values on the wrong point. If you tuned
+them by feel on an older release, set them again.
+
+On a G923, or any PC without one of those bases, plug the Shifter &
+Handbrake straight into the PC by USB. Both apps then show an **RS Shifter
+& Handbrake** page of its own, with or without a wheel connected. Press
+**Refresh** if you plugged it in while the app was open. The page has the
+same three settings and a live view of the lever. It cannot store the
+trigger points in the shifter yet, so a change lasts until the shifter
+loses power. The analog curve also returns to linear then. The shifter
+cannot report its sensitivity value, so the page starts at 50.
 
 The H-Shifter's seven gates and reverse report as buttons 12 to 20. Button
 19 is not used. The driver turns on the base's routing for it in desktop
